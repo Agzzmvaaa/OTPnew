@@ -2,11 +2,3024 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta http-equiv="refresh" content="0; url=otp_new_vitrina.html" />
-  <title>ОТП · Витрина</title>
-  <script>window.location.replace("otp_new_vitrina.html");</script>
+  <title>ОТП · Новый главный экран</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- Это статичный прототип под мобильный экран, стилизованный под текущее приложение ОТП -->
+  <style>
+    :root {
+      --bg: #f6f6fb;
+      --card: #ffffff;
+      --accent: #b2ff38;
+      --accent-soft: rgba(178, 255, 56, 0.18);
+      --text-main: #111827;
+      --text-soft: #6b7280;
+      --border: #e5e7eb;
+      --shadow-soft: 0 6px 16px rgba(15, 23, 42, 0.06);
+      --purple: #b48dff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif;
+    }
+    body.cjm-embed {
+      overflow: hidden !important;
+      height: 100vh !important;
+    }
+    body.cjm-embed main {
+      overflow: hidden !important;
+      height: 100% !important;
+    }
+    body {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(180,141,255,0.28), transparent 55%),
+        radial-gradient(circle at 90% 20%, rgba(180,141,255,0.18), transparent 55%),
+        var(--bg);
+      color: var(--text-main);
+    }
+
+    .phone {
+      max-width: 420px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 10px 12px 78px;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-bottom: 4px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--accent);
+    }
+
+    .header-title {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .header-title span:first-child {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .header-title span:last-child {
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 14px;
+      color: var(--text-soft);
+    }
+
+    main {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      padding: 0 4px 120px 4px;
+    }
+
+    .currency-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--card);
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease;
+    }
+    .currency-banner:hover { box-shadow: var(--shadow-soft); }
+    .currency-banner-left { font-size: 12px; font-weight: 500; }
+    .currency-banner-rates { font-size: 11px; color: var(--text-soft); }
+    .currency-banner-rates span { margin-right: 12px; }
+    .currency-banner-arrow { font-size: 12px; color: var(--text-soft); }
+    .currency-modal iframe { width: 100%; height: 70vh; border: none; border-radius: 12px; }
+    .currency-modal .overlay-box { max-height: 85vh; padding: 0; overflow: hidden; }
+    .currency-modal .currency-header { padding: 14px 16px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .currency-modal .currency-header h3 { margin: 0; font-size: 15px; }
+
+    /* Горизонтальный промо‑скролл (как сторис) */
+    .promo-strip {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+    }
+
+    .promo-pill {
+      position: relative;
+      width: 72px;
+      min-width: 72px;
+      height: 72px;
+      border-radius: 16px;
+      cursor: pointer;
+      flex-shrink: 0;
+      background:
+        linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.9)),
+        url("https://images.pexels.com/photos/346885/pexels-photo-346885.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;
+      box-shadow: var(--shadow-soft);
+      display: flex;
+      align-items: flex-end;
+      padding: 6px 8px;
+      font-size: 11px;
+      color: var(--text-main);
+      white-space: normal;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .promo-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+    }
+
+    .story-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+    .story-modal.show { display: flex; }
+    .story-modal-content {
+      max-width: 280px;
+      width: 90vw;
+      aspect-ratio: 9/16;
+      max-height: 85vh;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    .story-modal-content img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .story-modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      border: none;
+      color: #fff;
+      font-size: 20px;
+      cursor: pointer;
+    }
+
+    /* Карточки */
+    .card {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+      padding: 12px 12px 10px;
+      margin-bottom: 10px;
+      border: 1px solid var(--border);
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .card:hover {
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 500;
+    }
+
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-soft);
+    }
+
+    .money-big {
+      font-size: 22px;
+      font-weight: 600;
+      margin-top: 6px;
+    }
+
+    .money-note {
+      font-size: 12px;
+      color: var(--text-soft);
+      margin-top: 2px;
+    }
+
+    .money-cols {
+      display: flex;
+      gap: 12px;
+      margin: 10px 0 12px;
+    }
+    .money-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .money-col-title {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+    .card-row {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+      border-radius: 12px;
+      margin-bottom: 4px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      overflow: hidden;
+    }
+    .card-row.clickable-card { cursor: pointer; }
+    .card-row.clickable-card:hover { background: var(--accent-soft); }
+    .card-thumb {
+      width: 28px;
+      height: 20px;
+      border-radius: 4px;
+      flex-shrink: 0;
+      margin: 8px 0 8px 10px;
+      align-self: center;
+    }
+    .debit-thumb { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .credit-thumb { background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%); }
+    .card-info-wrap {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 6px 8px 2px;
+    }
+    .card-info { min-width: 0; overflow: hidden; }
+    .card-last4 { font-size: 10px; font-weight: 500; }
+    .card-eye-btn {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-soft);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 6px;
+      padding: 0;
+    }
+    .card-eye-btn:hover { color: var(--text-main); background: rgba(0,0,0,0.06); }
+    .card-eye-btn svg { width: 16px; height: 16px; }
+    .card-divider {
+      width: 1px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .card-sum-wrap {
+      background: rgba(0,0,0,0.08);
+      padding: 8px 10px;
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .card-sum { font-size: 10px; font-weight: 600; white-space: nowrap; flex-shrink: 0; color: var(--text-main); }
+
+    /* Быстрые действия */
+    .quick-row {
+      display: flex;
+      gap: 8px;
+      margin: 8px 0 4px;
+      justify-content: stretch;
+    }
+
+    .quick-btn {
+      flex: 1 1 0;
+      min-width: 0;
+      border-radius: 16px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      padding: 6px 4px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      text-align: center;
+      font-size: 11px;
+      color: var(--text-main);
+      position: relative;
+    }
+    .quick-btn .badge-cashback {
+      font-size: 8px;
+      background: var(--accent);
+      color: #111;
+      padding: 2px 4px;
+      border-radius: 6px;
+      font-weight: 600;
+      margin-top: 2px;
+      display: inline-block;
+    }
+
+    .quick-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    .quick-icon svg { width: 14px; height: 14px; }
+
+    .quick-btn:hover .quick-icon {
+      background: var(--accent-soft);
+      transform: translateY(-1px);
+    }
+
+    .mini-actions {
+      display: flex;
+      gap: 10px;
+      font-size: 10px;
+      color: var(--text-soft);
+      margin-bottom: 10px;
+      padding-left: 2px;
+    }
+
+    .mini-actions span::before {
+      content: "•";
+      margin-right: 4px;
+    }
+
+    /* Модалки: история по карте (диаграмма по категориям) */
+    .overlay-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .overlay-modal.show { display: flex; }
+    .overlay-box {
+      background: var(--card);
+      border-radius: 18px;
+      padding: 16px;
+      max-width: 360px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .overlay-box h3 { margin: 0 0 12px; font-size: 15px; }
+    .chart-bars { margin: 12px 0; }
+    .chart-bar-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 12px;
+    }
+    .chart-bar-label { width: 100px; flex-shrink: 0; }
+    .chart-bar-track {
+      flex: 1;
+      height: 20px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      min-width: 4px;
+    }
+    .chart-bar-value { width: 60px; text-align: right; font-weight: 500; }
+    .card-picker-list { margin: 8px 0; }
+    .card-picker-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      background: #fff;
+    }
+    .card-picker-item:hover { background: var(--accent-soft); }
+    .card-picker-thumb {
+      width: 30px;
+      height: 22px;
+      border-radius: 5px;
+      flex-shrink: 0;
+    }
+    .card-picker-thumb.debit { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .card-picker-thumb.credit { background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%); }
+    .card-picker-item .card-picker-info { flex: 1; min-width: 0; overflow: hidden; }
+    .card-picker-item .card-picker-last4 { font-size: 10px; font-weight: 500; }
+    .card-picker-item .card-picker-sum { font-size: 10px; font-weight: 600; white-space: nowrap; flex-shrink: 0; }
+    .card-picker-cols { display: flex; gap: 8px; }
+    .card-picker-col { flex: 1; min-width: 0; }
+
+    .action-form-modal .overlay-box { font-size: 11px; }
+    .action-form-modal .form-label { font-size: 10px; color: var(--text-soft); margin-bottom: 4px; }
+    .action-form-modal input[type="text"],
+    .action-form-modal input[type="number"] {
+      font-size: 11px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      width: 100%;
+      margin-bottom: 10px;
+    }
+
+    .cashback-feed { margin: 8px 0; }
+    .cashback-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%);
+      border: 1px solid #a7f3d0;
+    }
+    .cashback-banner:nth-child(2) { background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%); border-color: #ddd6fe; }
+    .cashback-banner:nth-child(3) { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-color: #fde68a; }
+    .cashback-banner-icon { font-size: 24px; display: flex; align-items: center; }
+    .cashback-banner-icon svg { width: 22px; height: 22px; }
+    .cashback-banner-text { flex: 1; font-size: 11px; }
+    .cashback-banner-pct { font-size: 13px; font-weight: 700; color: #059669; }
+
+    .tx-month-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      justify-content: center;
+    }
+    .tx-month-btn {
+      font-size: 11px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      cursor: pointer;
+    }
+    .tx-month-btn.active { background: var(--accent); border-color: var(--accent); font-weight: 500; }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .product-tile {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      text-align: center;
+      font-size: 10px;
+      cursor: pointer;
+    }
+    .product-tile:hover { background: var(--accent-soft); }
+    .product-tile .icon { font-size: 20px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; }
+    .product-tile .icon svg { width: 28px; height: 28px; }
+
+    .fab-referral {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 54px;
+      z-index: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: rgba(229, 231, 235, 0.9);
+      border: 1px solid rgba(209, 213, 219, 0.8);
+      border-radius: 14px;
+      color: var(--text-main);
+      font-size: 10px;
+      cursor: pointer;
+      max-width: 396px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+    .fab-referral-left { flex: 1; line-height: 1.2; }
+    .fab-referral-left strong { display: block; font-size: 11px; }
+    .fab-referral-left span { font-size: 9px; opacity: 0.9; }
+    .fab-referral-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .fab-referral-plus {
+      width: 44px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent);
+      color: #111;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .fab-referral-card {
+      width: 36px;
+      height: 24px;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+    }
+    .fab-referral-card svg { stroke: #fff; }
+    .fab-referral-bonus { display: none; }
+    .everyday-tiles {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0 8px;
+    }
+    .everyday-tile {
+      padding: 10px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fafafa;
+      text-align: center;
+      font-size: 10px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .everyday-tile:hover { background: var(--accent-soft); }
+    .everyday-tile-icon { font-size: 18px; margin-bottom: 4px; display: flex; align-items: center; justify-content: center; }
+    .everyday-tile-icon svg { width: 20px; height: 20px; }
+
+    /* Календарь и подписки */
+    .pill-red {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(239,68,68,0.2);
+      color: #b91c1c;
+    }
+    .pill-green {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(21,128,61,0.15);
+      color: #15803d;
+    }
+
+    .line-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+
+    .line-title {
+      font-weight: 500;
+    }
+
+    .line-caption {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+    .line-row-auto { background: rgba(180, 141, 255, 0.12); border-radius: 8px; padding: 4px 8px; margin-left: -8px; margin-right: -8px; }
+
+    .calendar-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 11px;
+    }
+
+    .btn-chip {
+      flex: 1;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      padding: 5px 6px;
+      text-align: center;
+      color: var(--text-soft);
+    }
+
+    .btn-chip.primary {
+      background: var(--accent);
+      color: #111827;
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .subs-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .subs-link {
+      font-size: 11px;
+      color: var(--accent-strong);
+    }
+
+    /* Сценарные блоки */
+    .section-title {
+      margin: 12px 0 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      color: var(--text-soft);
+    }
+
+    .section-title span:last-child {
+      font-size: 11px;
+      color: var(--accent-strong);
+    }
+    .section-filter { display: flex; align-items: center; }
+    .filter-select {
+      font-size: 11px;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text-soft);
+      cursor: pointer;
+    }
+    .kopilka-goal { font-size: 12px; color: var(--text-soft); margin: 6px 0 8px; }
+    .kopilka-progress-wrap {
+      position: relative;
+      height: 28px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: visible;
+      margin-bottom: 6px;
+    }
+    .kopilka-progress-line {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), var(--purple));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .kopilka-progress-line.health-line { background: linear-gradient(90deg, #34d399, #10b981); }
+    .kopilka-progress-llama {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: left 0.3s ease;
+      z-index: 2;
+    }
+    .kopilka-legend { font-size: 11px; color: var(--text-soft); }
+
+    .scenario {
+      background: var(--card);
+      border-radius: 18px;
+      box-shadow: var(--shadow-soft);
+      border: 1px solid var(--border);
+      padding: 10px 12px 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, transform 0.15s ease;
+    }
+
+    .scenario:hover {
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12);
+      transform: translateY(-1px);
+    }
+
+    .scenario-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .scenario-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .scenario-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .scenario-icon svg { width: 14px; height: 14px; }
+
+    .scenario-sub {
+      font-size: 11px;
+      color: var(--text-soft);
+    }
+
+    .scenario-text {
+      font-size: 11px;
+      color: var(--text-soft);
+      margin: 2px 0 6px;
+    }
+
+    .scenario-cta {
+      font-size: 11px;
+      color: var(--accent-strong);
+    }
+
+    /* Нижний таббар */
+    .tabbar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: #ffffff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 6px 10px 8px;
+      max-width: 420px;
+      margin: 0 auto;
+      box-shadow: 0 -4px 12px rgba(15, 23, 42, 0.06);
+      font-size: 10px;
+    }
+
+    .tab {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: var(--text-soft);
+      gap: 2px;
+      flex: 1;
+    }
+
+    .tab-icon {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-icon svg { width: 18px; height: 18px; }
+
+    .tab.active {
+      color: #000000;
+    }
+
+    .tab.active .tab-icon {
+      background: var(--accent);
+    }
+
+    /* Экран «Платежи» (контент под табом) */
+    .view-panel { display: none; padding: 0 4px 120px 4px; overflow-y: auto; }
+    .view-panel.active { display: block; }
+    #view-chats.view-panel.active { padding-bottom: 72px; min-height: calc(100vh - 52px); display: flex; flex-direction: column; }
+    #view-chats .chats-list-wrap { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+    #view-chats .chats-list { flex: 1; padding-bottom: 24px; }
+    .payments-search {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .payments-search input {
+      border: none; outline: none; background: transparent;
+      color: var(--text-main);
+      font-size: 14px;
+      width: 100%;
+    }
+    .payments-search input::placeholder { color: var(--text-soft); }
+    .payments-section-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin: 14px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .payments-section-title .link { font-size: 11px; color: var(--purple); font-weight: 500; cursor: pointer; }
+    .payments-quick {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+    .payments-quick-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, transform 0.1s ease, background 0.15s ease;
+    }
+    .payments-quick-item:hover { box-shadow: var(--shadow-soft); background: var(--accent-soft); }
+    .payments-quick-item.primary { background: var(--accent-soft); border-color: var(--accent); }
+    .payments-quick-item.primary .payments-quick-icon { background: var(--accent); color: #111; }
+    .payments-quick-item.primary .payments-quick-label { color: var(--text-main); font-weight: 500; }
+    .payments-quick-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .payments-quick-icon svg { width: 18px; height: 18px; }
+    .payments-quick-label { font-size: 10px; text-align: center; color: var(--text-soft); line-height: 1.2; }
+    .payments-bill-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 14px 12px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+      transition: box-shadow 0.15s ease;
+      border-left: 4px solid var(--purple);
+    }
+    .payments-bill-card:hover { box-shadow: 0 10px 22px rgba(15, 23, 42, 0.12); }
+    .payments-bill-tag {
+      font-size: 10px;
+      letter-spacing: 0.02em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(178, 255, 56, 0.2);
+      color: #15803d;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 6px;
+    }
+    .payments-bill-header { font-size: 10px; color: var(--text-soft); margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+    .payments-bill-name { font-size: 18px; font-weight: 600; margin-bottom: 2px; letter-spacing: -0.01em; }
+    .payments-bill-note { font-size: 11px; color: var(--text-soft); line-height: 1.35; }
+    .payments-bill-row { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 8px; }
+    .payments-bill-amount { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+    .payments-bill-badge { font-size: 10px; color: var(--text-soft); }
+    .payments-bill-actions { display: flex; gap: 8px; margin-top: 12px; }
+    .payments-bill-actions .btn-chip { flex: 1; font-size: 13px; padding: 8px 10px; }
+    .payments-bill-actions .btn-chip.primary { flex: 2; font-size: 13px; padding: 8px 10px; }
+    .payments-subs-row {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scroll-snap-type: x mandatory;
+      margin-bottom: 4px;
+    }
+    .payments-subs-row::-webkit-scrollbar { display: none; }
+    .payments-sub-card {
+      min-width: 130px;
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px 10px 10px;
+      cursor: pointer;
+      transition: box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .payments-sub-card:hover { box-shadow: var(--shadow-soft); background: var(--accent-soft); }
+    .payments-sub-icon { width: 32px; height: 32px; border-radius: 10px; background: var(--accent-soft); display: flex; align-items: center; justify-content: center; margin-bottom: 8px; }
+    .payments-sub-icon svg { width: 18px; height: 18px; }
+    .payments-sub-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+    .payments-sub-date { font-size: 11px; color: var(--text-soft); }
+    .payments-sub-badge { margin-top: 8px; font-size: 10px; padding: 3px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--text-main); display: inline-block; }
+    .payments-categories {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .payments-cat-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+    .payments-cat-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .payments-cat-icon svg { width: 22px; height: 22px; }
+    .payments-cat-item:hover .payments-cat-icon { background: var(--accent-soft); box-shadow: var(--shadow-soft); }
+    .payments-cat-label { font-size: 11px; color: var(--text-soft); text-align: center; }
+
+    /* Экран «Чаты» */
+    .chats-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 4px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      margin: 0 -4px 0 -4px;
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+    .chats-header-title { font-size: 16px; font-weight: 600; color: var(--text-main); }
+    .chats-header-actions { display: flex; align-items: center; gap: 12px; }
+    .chats-header-actions .icon-btn { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); border: 1px solid var(--border); color: var(--text-main); cursor: pointer; }
+    .chats-header-actions .icon-btn svg { width: 18px; height: 18px; }
+    .chats-list { padding-bottom: 80px; }
+    .chat-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 8px;
+      border-bottom: 1px solid var(--border);
+      cursor: pointer;
+      background: var(--bg);
+      transition: background 0.15s ease;
+    }
+    .chat-row:hover { background: var(--accent-soft); }
+    .chat-row.unread .chat-preview { font-weight: 600; color: var(--text-main); }
+    .chat-avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--accent-soft);
+      color: var(--text-main);
+      font-size: 18px;
+      font-weight: 600;
+    }
+    .chat-avatar.bot { background: var(--purple); color: #fff; font-size: 16px; }
+    .chat-body { flex: 1; min-width: 0; overflow: hidden; }
+    .chat-row:not(.has-badge) .chat-body { padding-right: 28px; }
+    .chat-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px; min-width: 0; }
+    .chat-name { font-size: 16px; font-weight: 500; color: var(--text-main); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .chat-time { font-size: 12px; color: var(--text-soft); flex-shrink: 0; }
+    .chat-preview { font-size: 14px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .chat-badge {
+      width: 20px;
+      min-width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #111;
+      font-size: 11px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 6px;
+      flex-shrink: 0;
+    }
+    .chat-row:not(.has-badge) .chat-badge { display: none; }
+    /* Экран переписки (чат) */
+    .chats-room {
+      display: none;
+      flex-direction: column;
+      flex: 1;
+      min-height: calc(100vh - 140px);
+      padding: 0 0 72px 0;
+    }
+    .chats-room.active { display: flex; }
+    .chats-room-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: var(--card);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+    .chats-room-back {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--text-main);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chats-room-back svg { width: 18px; height: 18px; }
+    .chats-room-title { font-size: 15px; font-weight: 600; flex: 1; min-width: 0; }
+    .chats-messages {
+      flex: 1;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 280px;
+    }
+    .chat-msg {
+      display: flex;
+      gap: 8px;
+      max-width: 85%;
+      align-items: flex-end;
+    }
+    .chat-msg.outgoing { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-msg.outgoing .chat-msg-bubble { background: var(--accent-soft); border: 1px solid var(--accent); color: var(--text-main); }
+    .chat-msg.incoming .chat-msg-bubble { background: var(--card); border: 1px solid var(--border); }
+    .chat-msg-avatar { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); font-size: 11px; font-weight: 600; }
+    .chat-msg.incoming .chat-msg-avatar { background: var(--purple); color: #fff; }
+    .chat-msg.outgoing .chat-msg-avatar { background: var(--accent); color: #111; }
+    .chat-msg-bubble { padding: 8px 10px; border-radius: 12px; font-size: 13px; line-height: 1.35; }
+    .chat-msg-meta { display: flex; align-items: center; justify-content: flex-end; gap: 4px; margin-top: 4px; }
+    .chat-msg-time { font-size: 10px; color: var(--text-soft); }
+    .chat-msg-status { display: inline-flex; }
+    .chat-msg-status svg { width: 14px; height: 14px; color: var(--text-soft); }
+    .chat-msg-status.read svg { color: var(--accent); }
+    .chats-input-row {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 56px;
+      max-width: 420px;
+      margin: 0 auto;
+      padding: 8px 12px;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      z-index: 5;
+    }
+    .chats-input-row input {
+      flex: 1;
+      min-width: 0;
+      padding: 10px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+    }
+    .chats-input-row input::placeholder { color: var(--text-soft); }
+    .chats-send-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: none;
+      background: var(--accent);
+      color: #111;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .chats-send-btn svg { width: 18px; height: 18px; }
+    .chats-input-row.hidden { display: none; }
+
+    /* Умный поиск по разделам */
+    .smart-search-modal .overlay-box { max-width: 400px; width: 100%; max-height: 80vh; display: flex; flex-direction: column; }
+    .smart-search-input {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text-main);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 12px;
+    }
+    .smart-search-input::placeholder { color: var(--text-soft); }
+    .smart-search-list { overflow-y: auto; flex: 1; min-height: 0; }
+    .smart-search-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-main);
+      border: 1px solid transparent;
+      margin-bottom: 4px;
+    }
+    .smart-search-item:hover { background: var(--accent-soft); }
+    .smart-search-item small { display: block; font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+    .smart-search-item.hidden { display: none; }
+
+    /* Раздел «Поможем» — помощь клиенту */
+    .oformit-header { padding: 14px 4px 12px; }
+    .oformit-title { font-size: 22px; font-weight: 600; color: var(--text-main); margin: 0 0 6px; }
+    .oformit-subtitle { font-size: 14px; color: var(--text-soft); line-height: 1.45; margin: 0; }
+    .oformit-list { padding-bottom: 100px; }
+    .oformit-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px 20px 18px;
+      padding-right: 62px;
+      margin-bottom: 16px;
+      cursor: pointer;
+      transition: box-shadow 0.2s ease, background 0.2s ease;
+      position: relative;
+    }
+    .oformit-card:hover { box-shadow: var(--shadow-soft); background: var(--accent-soft); }
+    .oformit-card:active { opacity: 0.95; }
+    .oformit-card-tag { font-size: 12px; color: var(--text-soft); margin-bottom: 8px; }
+    .oformit-card-title { font-size: 17px; font-weight: 600; color: var(--text-main); line-height: 1.35; margin-bottom: 8px; }
+    .oformit-card-desc { font-size: 14px; color: var(--text-soft); line-height: 1.45; margin-bottom: 14px; }
+    .oformit-card-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .oformit-card-benefit { font-size: 13px; color: var(--text-soft); }
+    .oformit-card-benefit span { color: var(--text-main); font-weight: 600; }
+    .oformit-card-action {
+      width: 40px; height: 40px; border-radius: 50%;
+      background: var(--accent-soft);
+      border: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-main);
+      flex-shrink: 0;
+    }
+    .oformit-card-action svg { width: 18px; height: 18px; }
+    .oformit-card:hover .oformit-card-action { background: var(--accent); color: #111; }
+    .oformit-card-icon { position: absolute; right: 16px; top: 50%; transform: translateY(-50%); opacity: 0.1; pointer-events: none; }
+    .oformit-card-icon svg { width: 44px; height: 44px; }
+
+    /* Раздел «История» — транзакции по картам */
+    .history-header { padding: 10px 4px 8px; }
+    .history-title { font-size: 20px; font-weight: 600; color: var(--text-main); margin: 0 0 12px; }
+    .history-cards {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 8px; scroll-snap-type: x mandatory;
+      margin-bottom: 12px;
+    }
+    .history-cards::-webkit-scrollbar { display: none; }
+    .history-card-pill {
+      flex-shrink: 0; scroll-snap-align: start;
+      display: flex; align-items: center; gap: 8px;
+      padding: 10px 14px; border-radius: 14px; border: 2px solid var(--border);
+      background: var(--card); cursor: pointer; transition: 0.2s ease;
+    }
+    .history-card-pill.active { border-color: var(--accent); background: var(--accent-soft); }
+    .history-card-pill:hover { border-color: var(--accent); }
+    .history-card-pill .thumb {
+      width: 38px; height: 26px; border-radius: 6px; flex-shrink: 0;
+      position: relative; overflow: hidden;
+    }
+    .history-card-pill .thumb.debit { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); }
+    .history-card-pill .thumb.debit::after { content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 12px; height: 2px; background: rgba(255,255,255,0.4); border-radius: 1px; }
+    .history-card-pill .thumb.credit { background: linear-gradient(135deg, #4c1d95 0%, #6d28d9 100%); }
+    .history-card-pill .thumb.credit::after { content: ''; position: absolute; left: 6px; top: 50%; transform: translateY(-50%); width: 12px; height: 2px; background: rgba(255,255,255,0.5); border-radius: 1px; }
+    .history-card-pill .info { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .history-card-pill .last4 { font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .history-card-pill .type { font-size: 10px; color: var(--text-soft); }
+    .history-filters { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .history-filter-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .history-filter-row label { font-size: 12px; color: var(--text-soft); }
+    .history-period-select { font-size: 12px; padding: 6px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text-main); cursor: pointer; min-width: 100px; }
+    .history-type { display: flex; gap: 4px; }
+    .history-type-btn { padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text-soft); font-size: 11px; cursor: pointer; }
+    .history-type-btn.active { background: var(--accent-soft); color: var(--text-main); border-color: var(--accent); }
+    .history-search-wrap { flex: 1; min-width: 120px; }
+    .history-search-wrap input { width: 100%; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); color: var(--text-main); font-size: 13px; outline: none; }
+    .history-search-wrap input::placeholder { color: var(--text-soft); }
+    .history-tx-list { padding-bottom: 100px; }
+    .history-tx-group { margin-bottom: 16px; }
+    .history-tx-group-title { font-size: 12px; font-weight: 600; color: var(--text-soft); margin-bottom: 8px; padding-left: 2px; }
+    .history-tx-row {
+      display: flex; align-items: center; gap: 12px; padding: 12px 10px;
+      border-radius: 12px; margin-bottom: 4px; cursor: pointer;
+      background: var(--card); border: 1px solid var(--border); transition: 0.15s ease;
+    }
+    .history-tx-row:hover { background: var(--accent-soft); }
+    .history-tx-icon { width: 40px; height: 40px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: var(--accent-soft); }
+    .history-tx-icon svg { width: 20px; height: 20px; }
+    .history-tx-body { flex: 1; min-width: 0; }
+    .history-tx-name { font-size: 14px; font-weight: 500; color: var(--text-main); }
+    .history-tx-cat { font-size: 11px; color: var(--text-soft); margin-top: 2px; }
+    .history-tx-amount { font-size: 15px; font-weight: 600; flex-shrink: 0; }
+    .history-tx-amount.out { color: var(--text-main); }
+    .history-tx-amount.in { color: #15803d; }
+    .history-summary { background: var(--card); border: 1px solid var(--border); border-radius: 16px; margin-bottom: 16px; overflow: hidden; }
+    .history-summary-toggle { display: flex; justify-content: space-between; align-items: center; padding: 14px; cursor: pointer; font-size: 13px; font-weight: 600; color: var(--text-main); }
+    .history-summary-toggle:hover { background: rgba(0,0,0,0.02); }
+    .history-summary-body { display: none; padding: 0 14px 14px; border-top: 1px solid var(--border); }
+    .history-summary-body.open { display: block; }
+    .history-summary-row { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; font-size: 13px; }
+    .history-summary-row span:first-child { color: var(--text-soft); }
+    .history-summary-row span:last-child { font-weight: 600; color: var(--text-main); }
+    .history-empty { text-align: center; padding: 40px 20px; color: var(--text-soft); font-size: 14px; display: none; }
+    .history-empty.visible { display: block; }
+    .history-empty p { margin: 0 0 8px; }
+
+    /* Модалка детали операции */
+    .tx-detail-modal .overlay-box { max-width: 360px; }
+    .tx-detail-modal .detail-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+    .tx-detail-modal .detail-row:last-child { border-bottom: none; }
+    .tx-detail-modal .detail-label { color: var(--text-soft); }
+    .tx-detail-modal .detail-value { font-weight: 500; color: var(--text-main); }
+    .tx-detail-modal .detail-amount { font-size: 18px; font-weight: 700; }
+    .tx-detail-modal .detail-amount.out { color: var(--text-main); }
+    .tx-detail-modal .detail-amount.in { color: #15803d; }
+
+    /* Модалка: данные карты в виде карточки */
+    .card-detail-overlay { max-width: 360px; padding: 24px 20px; position: relative; }
+    .card-detail-close { position: absolute; top: 12px; right: 12px; background: rgba(255,255,255,0.9); color: #111; width: 32px; height: 32px; border-radius: 50%; border: none; font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; line-height: 1; z-index: 2; }
+    .card-detail-caption { margin: 0 0 16px; font-size: 13px; font-weight: 600; color: var(--text-soft); text-align: center; }
+    .card-detail-visual {
+      border-radius: 16px;
+      padding: 20px 18px;
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2), 0 0 0 1px rgba(255,255,255,0.1) inset;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-detail-visual::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.12) 0%, transparent 100%);
+      pointer-events: none;
+    }
+    .card-detail-debit { background: linear-gradient(145deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #fff; }
+    .card-detail-credit { background: linear-gradient(145deg, #4c1d95 0%, #6d28d9 50%, #5b21b6 100%); color: #fff; }
+    .card-detail-visual-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .card-detail-chip {
+      width: 36px;
+      height: 28px;
+      background: linear-gradient(135deg, #d4af37 0%, #f4e4a6 50%, #c9a227 100%);
+      border-radius: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+    }
+    .card-detail-bank { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; opacity: 0.95; }
+    .card-detail-number {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      font-variant-numeric: tabular-nums;
+      word-spacing: 0.25em;
+      margin-bottom: 20px;
+      line-height: 1.3;
+    }
+    .card-detail-visual-bottom { display: flex; gap: 24px; align-items: flex-end; }
+    .card-detail-expiry-wrap, .card-detail-cvv-wrap { display: flex; flex-direction: column; gap: 2px; }
+    .card-detail-label { font-size: 9px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.8; }
+    .card-detail-expiry, .card-detail-cvv { font-size: 13px; font-weight: 600; letter-spacing: 0.05em; }
+
+    /* Тёмная тема */
+    [data-theme="dark"] {
+      --bg: #1f2937;
+      --card: #111827;
+      --accent: #b2ff38;
+      --accent-soft: rgba(178, 255, 56, 0.15);
+      --text-main: #f9fafb;
+      --text-soft: #9ca3af;
+      --border: #374151;
+      --shadow-soft: 0 6px 16px rgba(0, 0, 0, 0.3);
+    }
+    [data-theme="dark"] body {
+      background: radial-gradient(circle at 10% 0%, rgba(180,141,255,0.15), transparent 55%),
+        radial-gradient(circle at 90% 20%, rgba(180,141,255,0.08), transparent 55%),
+        var(--bg);
+    }
+    [data-theme="dark"] .icon-btn { background: var(--card); border-color: var(--border); color: var(--text-soft); }
+    [data-theme="dark"] .quick-btn, [data-theme="dark"] .card-picker-item,
+    [data-theme="dark"] .card-row { background: #1f2937; border-color: var(--border); }
+    [data-theme="dark"] .card-sum-wrap { background: rgba(255,255,255,0.06); }
+    [data-theme="dark"] .tabbar { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .fab-referral { background: rgba(55, 65, 81, 0.9); border-color: rgba(75, 85, 99, 0.8); }
+    [data-theme="dark"] .overlay-box, [data-theme="dark"] .currency-banner { background: var(--card); }
+    [data-theme="dark"] .scenario, [data-theme="dark"] .product-tile,
+    [data-theme="dark"] .everyday-tile { background: #1f2937; }
+    [data-theme="dark"] .tab.active { color: var(--accent); }
+    [data-theme="dark"] .filter-select, [data-theme="dark"] .btn-chip { background: var(--card); }
+    [data-theme="dark"] .chats-header, [data-theme="dark"] .chats-room-header, [data-theme="dark"] .chats-input-row { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .chat-row { background: var(--bg); }
+    [data-theme="dark"] .chat-msg.incoming .chat-msg-bubble { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .chats-input-row input { background: var(--bg); border-color: var(--border); color: var(--text-main); }
+    [data-theme="dark"] .oformit-card { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .history-card-pill { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .history-tx-row { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .history-summary { background: var(--card); border-color: var(--border); }
+    [data-theme="dark"] .history-period-select { background: var(--card); border-color: var(--border); color: var(--text-main); }
+    [data-theme="dark"] .history-type-btn { background: var(--card); }
+    [data-theme="dark"] .history-search-wrap input { background: var(--card); border-color: var(--border); color: var(--text-main); }
+    [data-theme="dark"] .currency-header button { background: #374151 !important; color: #f9fafb !important; }
+  </style>
 </head>
 <body>
-  <p><a href="otp_new_vitrina.html">Открыть витрину приложения ОТП</a></p>
+  <script>if (window.location.search.indexOf('cjm=1') !== -1) document.body.classList.add('cjm-embed');</script>
+  <div class="phone">
+    <div class="status-bar">
+      <span>08:14</span>
+      <span>LTE · 84%</span>
+    </div>
+
+    <header>
+      <div class="header-left">
+        <div class="avatar"></div>
+        <div class="header-title">
+          <span>ОТП Банк</span>
+          <span>Александра</span>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="theme-toggle" title="Тёмная тема" aria-label="Переключить тему"><svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg><svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg></button>
+        <button class="icon-btn" id="smart-search-btn" title="Умный поиск" aria-label="Поиск по разделам"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></button>
+        <button class="icon-btn" title="Bluetooth"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17.71 7.71L12 2h-1v7.59L6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 11 14.41V22h1l5.71-5.71-4.3-4.29 4.3-4.29zM13 5.83l1.88 1.88L13 9.59V5.83zm1.88 10.46L13 18.17v-3.76l1.88 1.88z"/></svg></button>
+        <button class="icon-btn" title="Уведомления"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+      </div>
+    </header>
+
+    <main>
+      <div id="view-main" class="view-panel active">
+      <!-- Плашка курс валют -->
+      <div class="currency-banner" id="currency-banner" aria-label="Курс валют">
+        <div class="currency-banner-left">Курс валют</div>
+        <div class="currency-banner-rates">
+          <span>USD 96,50</span><span>EUR 104,20</span><span>CNY 13,40</span>
+        </div>
+        <span class="currency-banner-arrow">&#10140;</span>
+      </div>
+
+      <!-- Верхний промо‑ряд (сторис, одинаковый размер, кликабельные) -->
+      <div class="promo-strip" aria-label="Сторис">
+        <div class="promo-pill story-pill" data-img="https://images.pexels.com/photos/346885/pexels-photo-346885.jpeg?auto=compress&cs=tinysrgb&w=600" data-title="До 3 млн на всё" style='background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.9)), url("https://images.pexels.com/photos/346885/pexels-photo-346885.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;'>
+          <span style="display:block;max-height:2.4em;overflow:hidden;">До 3 млн<br/>на всё</span>
+        </div>
+        <div class="promo-pill story-pill" data-img="https://images.pexels.com/photos/3278215/pexels-photo-3278215.jpeg?auto=compress&cs=tinysrgb&w=600" data-title="Премиум‑карта" style='background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.9)), url("https://images.pexels.com/photos/3278215/pexels-photo-3278215.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;'>
+          <span style="display:block;max-height:2.4em;overflow:hidden;">Премиум<br/>путешествия</span>
+        </div>
+        <div class="promo-pill story-pill" data-img="https://images.pexels.com/photos/1552249/pexels-photo-1552249.jpeg?auto=compress&cs=tinysrgb&w=600" data-title="ЗОЖ‑кэшбэк" style='background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.9)), url("https://images.pexels.com/photos/1552249/pexels-photo-1552249.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;'>
+          <span style="display:block;max-height:2.4em;overflow:hidden;">ЗОЖ<br/>до 10%</span>
+        </div>
+        <div class="promo-pill story-pill" data-img="https://images.pexels.com/photos/590016/pexels-photo-590016.jpeg?auto=compress&cs=tinysrgb&w=600" data-title="СПБ‑оплаты" style='background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.9)), url("https://images.pexels.com/photos/590016/pexels-photo-590016.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;'>
+          <span style="display:block;max-height:2.4em;overflow:hidden;">СПБ</span>
+        </div>
+        <div class="promo-pill story-pill" data-img="https://images.pexels.com/photos/161901/pexels-photo-161901.jpeg?auto=compress&cs=tinysrgb&w=600" data-title="Вклады" style='background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.9)), url("https://images.pexels.com/photos/161901/pexels-photo-161901.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;'>
+          <span style="display:block;max-height:2.4em;overflow:hidden;">Вклады<br/>до 21%</span>
+        </div>
+        <div class="promo-pill story-pill" data-img="https://images.pexels.com/photos/414628/pexels-photo-414628.jpeg?auto=compress&cs=tinysrgb&w=600" data-title="Страхование" style='background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.9)), url("https://images.pexels.com/photos/414628/pexels-photo-414628.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;'>
+          <span style="display:block;max-height:2.4em;overflow:hidden;">Страхо‑<br/>вание</span>
+        </div>
+        <div class="promo-pill story-pill" data-img="https://images.pexels.com/photos/259571/pexels-photo-259571.jpeg?auto=compress&cs=tinysrgb&w=600" data-title="Дебетовые карты" style='background:linear-gradient(135deg, rgba(255,255,255,0.15), rgba(255,255,255,0.9)), url("https://images.pexels.com/photos/259571/pexels-photo-259571.jpeg?auto=compress&cs=tinysrgb&w=600") center/cover no-repeat;'>
+          <span style="display:block;max-height:2.4em;overflow:hidden;">Дебетовые<br/>карты</span>
+        </div>
+      </div>
+      <div id="currency-modal" class="overlay-modal currency-modal" aria-hidden="true">
+        <div class="overlay-box">
+          <div class="currency-header">
+            <h3>Курсы валют</h3>
+            <button type="button" class="story-modal-close" style="background:#eee;color:#111;width:32px;height:32px;border-radius:50%;border:none;cursor:pointer;font-size:18px;" id="currency-modal-close">×</button>
+          </div>
+          <iframe src="https://www.otpbank.ru/retail/currency/" title="Курсы валют ОТП Банк"></iframe>
+          <div style="padding:8px 14px;font-size:11px;border-top:1px solid var(--border);"><a href="https://www.otpbank.ru/retail/currency/" target="_blank" rel="noopener" style="color:var(--purple);">Открыть на сайте ОТП Банк →</a></div>
+        </div>
+      </div>
+      <div id="story-modal" class="story-modal" aria-hidden="true">
+        <div style="position:relative;">
+          <button type="button" class="story-modal-close" id="story-modal-close" aria-label="Закрыть">×</button>
+          <div class="story-modal-content"><img id="story-modal-img" src="" alt=""/><div id="story-modal-title" style="padding:10px 14px;background:#111;color:#fff;font-size:13px;"></div></div>
+        </div>
+      </div>
+
+      <!-- 1. Ваши деньги: дебет слева, кредит справа; плитки с выбором карты -->
+      <section id="section-money" class="card" aria-label="Ваши деньги">
+        <div class="card-header-row">
+          <h2 class="card-title">Ваши деньги</h2>
+          <span class="card-sub">Карты и счета</span>
+        </div>
+        <div class="money-cols">
+          <div class="money-col">
+            <div class="money-col-title">Дебетовые</div>
+            <div class="card-row clickable-card" data-card="debit1">
+              <div class="card-thumb debit-thumb"></div>
+              <div class="card-info-wrap">
+                <div class="card-info"><span class="card-last4">•••• 4827</span></div>
+                <button type="button" class="card-eye-btn" data-card-detail="debit1" aria-label="Показать данные карты" title="Показать данные карты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+              </div>
+              <div class="card-divider"></div>
+              <div class="card-sum-wrap"><div class="card-sum">41&nbsp;200 ₽</div></div>
+            </div>
+            <div class="card-row clickable-card" data-card="debit2">
+              <div class="card-thumb debit-thumb"></div>
+              <div class="card-info-wrap">
+                <div class="card-info"><span class="card-last4">•••• 9103</span></div>
+                <button type="button" class="card-eye-btn" data-card-detail="debit2" aria-label="Показать данные карты" title="Показать данные карты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+              </div>
+              <div class="card-divider"></div>
+              <div class="card-sum-wrap"><div class="card-sum">28&nbsp;150 ₽</div></div>
+            </div>
+          </div>
+          <div class="money-col">
+            <div class="money-col-title">Кредитные</div>
+            <div class="card-row clickable-card" data-card="credit1">
+              <div class="card-thumb credit-thumb"></div>
+              <div class="card-info-wrap">
+                <div class="card-info"><span class="card-last4">•••• 5541</span></div>
+                <button type="button" class="card-eye-btn" data-card-detail="credit1" aria-label="Показать данные карты" title="Показать данные карты"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+              </div>
+              <div class="card-divider"></div>
+              <div class="card-sum-wrap"><div class="card-sum">125&nbsp;000 ₽</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-row">
+          <div class="quick-btn" data-action="Оплатить и перевести">
+            <div class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+            <span>Оплатить и перевести</span>
+          </div>
+          <div class="quick-btn" data-action="Пополнить">
+            <div class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg></div>
+            <span>Пополнить</span>
+          </div>
+          <div class="quick-btn qr-with-badge" data-action="QR‑код">
+            <div class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3z"/><path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/></svg></div>
+            <span>QR‑код</span>
+            <span class="badge-cashback">кэшбек 2%</span>
+          </div>
+          <div class="quick-btn" data-action="Моя выгода">
+            <div class="quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <span>Моя выгода</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Календарь и подписки -->
+      <section id="section-payments-calendar" class="card" aria-label="Календарь платежей">
+        <div class="card-header-row">
+          <h2 class="card-title">Ближайшие платежи</h2>
+          <span class="card-sub" id="toggle-payments" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            28&nbsp;158 ₽
+            <span id="chevron">&#9656;</span>
+          </span>
+        </div>
+
+        <div id="payments-details" style="display:none;">
+          <div class="card-sub" style="display:flex;justify-content:space-between;align-items:center;margin-top:2px;">
+            <span>Март — апрель · 6 платежей</span>
+            <span class="pill-red">Важно</span>
+          </div>
+
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Яндекс Плюс и сервисы</div>
+              <div class="line-caption">15 марта · подписка · автоплатёж</div>
+            </div>
+            <div>1&nbsp;199 ₽</div>
+          </div>
+
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Ипотека</div>
+              <div class="line-caption">18 марта · кредит · автоплатёж</div>
+            </div>
+            <div>23&nbsp;000 ₽</div>
+          </div>
+
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Мобильная связь</div>
+              <div class="line-caption">20 марта · связь · напоминание</div>
+            </div>
+            <div>3&nbsp;600 ₽</div>
+          </div>
+
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Кинопоиск</div>
+              <div class="line-caption">20 марта · подписка · напомнить</div>
+            </div>
+            <div>399 ₽</div>
+          </div>
+
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Apple Music</div>
+              <div class="line-caption">24 марта · подписка · автосписание</div>
+            </div>
+            <div>169 ₽</div>
+          </div>
+
+          <div class="line-row">
+            <div>
+              <div class="line-title">FitStars</div>
+              <div class="line-caption">01 апреля · подписка · пробный период</div>
+            </div>
+            <div>990 ₽</div>
+          </div>
+
+          <div class="calendar-actions">
+            <div class="btn-chip primary">Настроить автоплатёж</div>
+            <div class="btn-chip">Все платежи</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2.1 Моя выгода (выпадающий список) -->
+      <section id="section-cashback" class="card" aria-label="Моя выгода">
+        <div class="card-header-row">
+          <h2 class="card-title">Моя выгода</h2>
+          <span class="card-sub" id="toggle-cashback" style="display:flex;align-items:center;gap:4px;cursor:pointer;">
+            <span id="cashback-chevron">&#9656;</span>
+          </span>
+        </div>
+        <div id="cashback-details" style="display:none;">
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Пятёрочка</div>
+              <div class="line-caption">Покупки · 10 марта</div>
+            </div>
+            <div style="color:#15803d;font-weight:600;">+45 ₽</div>
+          </div>
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Лента</div>
+              <div class="line-caption">Покупки · 9 марта</div>
+            </div>
+            <div style="color:#15803d;font-weight:600;">+89 ₽</div>
+          </div>
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Яндекс.Такси</div>
+              <div class="line-caption">Транспорт · 9 марта</div>
+            </div>
+            <div style="color:#15803d;font-weight:600;">+24 ₽</div>
+          </div>
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Перекрёсток</div>
+              <div class="line-caption">Покупки · 7 марта</div>
+            </div>
+            <div style="color:#15803d;font-weight:600;">+37 ₽</div>
+          </div>
+          <div class="line-row line-row-auto">
+            <div>
+              <div class="line-title">Озон</div>
+              <div class="line-caption">Покупки · 5 марта</div>
+            </div>
+            <div style="color:#15803d;font-weight:600;">+42 ₽</div>
+          </div>
+          <button type="button" class="btn-chip primary" id="btn-potential-benefit" style="margin-top:12px;width:100%;font-size:12px;">Потенциальная выгода</button>
+        </div>
+      </section>
+
+      <!-- 3. Под ваши планы: фильтр + сценарии -->
+      <div class="section-title">
+        <span>Под ваши планы</span>
+        <div class="section-filter">
+          <select id="scenario-filter" class="filter-select" aria-label="Фильтр сценариев">
+            <option value="all">Все сценарии</option>
+            <option value="kopilka">Копилка</option>
+            <option value="health">Здоровье</option>
+            <option value="everyday">На каждый день</option>
+          </select>
+        </div>
+      </div>
+
+      <section id="section-kopilka" class="scenario scenario-kopilka" data-scenario="kopilka" aria-label="Копилка">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4"/><path d="M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83"/><path d="M2 12h4M18 12h4"/><path d="M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/><circle cx="12" cy="12" r="4"/></svg></div>
+            <span>Копилка</span>
+          </div>
+          <span class="scenario-sub">Путешествие на Мальдивы</span>
+        </div>
+        <div class="kopilka-goal">Цель: 400&nbsp;000 ₽</div>
+        <div class="kopilka-progress-wrap">
+          <div class="kopilka-progress-line" id="kopilka-progress" style="width: 42%;"></div>
+          <div class="kopilka-progress-llama" id="kopilka-llama" style="left: 42%;">🦙</div>
+        </div>
+        <div class="kopilka-legend"><span>168&nbsp;000 ₽</span> из 400&nbsp;000 ₽</div>
+        <div class="scenario-cta">Пополнить копилку &#10140;</div>
+      </section>
+
+      <section id="section-health" class="scenario scenario-health" data-scenario="health" aria-label="Здоровье">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div>
+            <span>Здоровье</span>
+          </div>
+          <span class="scenario-sub">Страхование</span>
+        </div>
+        <div class="kopilka-goal">Цель: 85&nbsp;000 ₽</div>
+        <div class="kopilka-progress-wrap">
+          <div class="kopilka-progress-line health-line" id="health-progress" style="width: 65%;"></div>
+          <div class="kopilka-progress-llama" id="health-llama" style="left: 65%;">🦙</div>
+        </div>
+        <div class="kopilka-legend"><span>55&nbsp;250 ₽</span> — полис ДМС на год</div>
+        <div class="scenario-cta">Оформить страховку &#10140;</div>
+      </section>
+
+      <section id="section-everyday" class="scenario scenario-everyday" data-scenario="everyday" aria-label="На каждый день">
+        <div class="scenario-head">
+          <div class="scenario-title">
+            <div class="scenario-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+            <span>На каждый день</span>
+          </div>
+          <span class="scenario-sub">Дебетовые карты и кредит</span>
+        </div>
+        <div class="everyday-tiles">
+          <div class="everyday-tile open-products-btn"><div class="everyday-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div><span>Дебетовая «Простая»</span></div>
+          <div class="everyday-tile open-products-btn"><div class="everyday-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div><span>Дебетовая «Кэшбэк»</span></div>
+          <div class="everyday-tile open-products-btn"><div class="everyday-tile-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div><span>Кредит наличными</span></div>
+        </div>
+        <div class="scenario-cta open-products-btn">Все продукты &#10140;</div>
+      </section>
+      </div>
+
+      <!-- Вид «Платежи» -->
+      <div id="view-payments" class="view-panel" aria-label="Платежи">
+        <div class="payments-section-title" style="margin-top:0;">Платежи</div>
+        <p style="font-size:12px;color:var(--text-soft);margin:0 0 12px;">Умные подсказки по счетам и подпискам</p>
+        <div class="payments-search" role="search">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="flex-shrink:0;"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="search" placeholder="Название, услуга или ИНН" aria-label="Поиск платежей" />
+        </div>
+        <div class="payments-section-title">Частые операции</div>
+        <div class="payments-quick">
+          <div class="payments-quick-item primary" data-payment-action="transfer-by-number" title="Перевод по номеру">
+            <div class="payments-quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg></div>
+            <span class="payments-quick-label">Перевод по номеру</span>
+          </div>
+          <div class="payments-quick-item" data-payment-action="transfer-by-card" title="Перевод по карте">
+            <div class="payments-quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div>
+            <span class="payments-quick-label">Перевод по карте</span>
+          </div>
+          <div class="payments-quick-item" data-payment-action="housing" title="Оплата ЖКУ">
+            <div class="payments-quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></div>
+            <span class="payments-quick-label">Оплата ЖКУ</span>
+          </div>
+          <div class="payments-quick-item" data-payment-action="qr" title="Оплата по QR">
+            <div class="payments-quick-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3z"/><path d="M15 15h2v2h-2zM19 15h2v2h-2zM15 19h2v2h-2zM19 19h2v2h-2z"/></svg></div>
+            <span class="payments-quick-label">Оплата по QR</span>
+          </div>
+        </div>
+        <div class="payments-section-title">Нужно оплатить</div>
+        <div class="payments-bill-card" id="payments-bill-card" data-bill="gibdd">
+          <span class="payments-bill-tag">Скидка 50%</span>
+          <div class="payments-bill-header">Счёт к оплате</div>
+          <div class="payments-bill-name">Штраф ГИБДД</div>
+          <div class="payments-bill-note">Оплатите со скидкой в течение 20 дней</div>
+          <div class="payments-bill-row">
+            <span class="payments-bill-amount">500 ₽</span>
+          </div>
+          <div class="payments-bill-actions">
+            <button type="button" class="btn-chip" id="payments-bill-hide">Скрыть</button>
+            <button type="button" class="btn-chip primary" id="payments-bill-pay">Оплатить со скидкой</button>
+          </div>
+        </div>
+        <div id="payments-subs">
+        <div class="payments-section-title">
+          <span>Мои подписки</span>
+          <span class="link" id="payments-subs-manage">Управлять</span>
+        </div>
+        <div class="payments-subs-row">
+          <div class="payments-sub-card" data-sub="yandex-plus" title="Яндекс Плюс и сервисы">
+            <div class="payments-sub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="payments-sub-name">Яндекс Плюс</div>
+            <div class="payments-sub-date">15 марта · 1 199 ₽</div>
+            <span class="payments-sub-badge">Автосписание</span>
+          </div>
+          <div class="payments-sub-card" data-sub="kinopoisk" title="Кинопоиск">
+            <div class="payments-sub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></div>
+            <div class="payments-sub-name">Кинопоиск</div>
+            <div class="payments-sub-date">20 марта · 399 ₽</div>
+            <span class="payments-sub-badge">Напомнить</span>
+          </div>
+          <div class="payments-sub-card" data-sub="apple-music" title="Apple Music">
+            <div class="payments-sub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+            <div class="payments-sub-name">Apple Music</div>
+            <div class="payments-sub-date">24 марта · 169 ₽</div>
+            <span class="payments-sub-badge">Автосписание</span>
+          </div>
+          <div class="payments-sub-card" data-sub="fitstars" title="FitStars">
+            <div class="payments-sub-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6.5 6.5h11M6.5 10h11M6.5 13.5h8"/><path d="M4 4v16a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V4"/></svg></div>
+            <div class="payments-sub-name">FitStars</div>
+            <div class="payments-sub-date">01 апреля · 990 ₽</div>
+            <span class="payments-sub-badge">Пробный период</span>
+          </div>
+        </div>
+        </div>
+        <div class="payments-section-title">Все категории</div>
+        <div class="payments-categories">
+          <div class="payments-cat-item" data-category="mobile" title="Связь"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></div><span class="payments-cat-label">Связь</span></div>
+          <div class="payments-cat-item" data-category="internet" title="Интернет"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></div><span class="payments-cat-label">Интернет</span></div>
+          <div class="payments-cat-item" data-category="credits" title="Кредиты"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div><span class="payments-cat-label">Кредиты</span></div>
+          <div class="payments-cat-item" data-category="housing" title="ЖКУ"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div><span class="payments-cat-label">ЖКУ</span></div>
+          <div class="payments-cat-item" data-category="games" title="Игры"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="8" cy="8" r="1.2"/><circle cx="16" cy="8" r="1.2"/><circle cx="8" cy="16" r="1.2"/><circle cx="16" cy="16" r="1.2"/><circle cx="12" cy="12" r="1.2"/></svg></div><span class="payments-cat-label">Игры</span></div>
+          <div class="payments-cat-item" data-category="insurance" title="Страховка"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></div><span class="payments-cat-label">Страховка</span></div>
+          <div class="payments-cat-item" data-category="education" title="Обучение"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div><span class="payments-cat-label">Обучение</span></div>
+          <div class="payments-cat-item" data-category="more" title="Ещё"><div class="payments-cat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg></div><span class="payments-cat-label">Ещё</span></div>
+        </div>
+      </div>
+
+      <!-- Вид «Чаты» -->
+      <div id="view-chats" class="view-panel" aria-label="Чаты">
+        <div id="chats-list-wrap">
+          <div class="chats-header">
+            <span class="chats-header-title">Чаты</span>
+            <div class="chats-header-actions">
+              <button type="button" class="icon-btn" id="chats-notifications" title="Уведомления" aria-label="Уведомления"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg></button>
+              <button type="button" class="icon-btn" id="chats-new-chat" title="Новый чат" aria-label="Новый чат"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg></button>
+            </div>
+          </div>
+          <div class="chats-list">
+            <div class="chat-row pinned has-badge" data-chat-id="support" data-chat-name="Поддержка ОТП" data-bot="1" data-badge="1">
+              <div class="chat-avatar bot">О</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Поддержка ОТП</span>
+                  <span class="chat-time">09:42</span>
+                </div>
+                <div class="chat-preview">Здравствуйте! Чем могу помочь?</div>
+              </div>
+              <span class="chat-badge">1</span>
+            </div>
+            <div class="chat-row" data-chat-id="kopim" data-chat-name="Копим вместе с ОТП" data-bot="1">
+              <div class="chat-avatar bot">К</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Копим вместе с ОТП</span>
+                  <span class="chat-time">08:15</span>
+                </div>
+                <div class="chat-preview">Напоминание: до цели осталось 158 000 ₽</div>
+              </div>
+            </div>
+            <div class="chat-row" data-chat-id="mama" data-chat-name="Мамочка">
+              <div class="chat-avatar">М</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Мамочка</span>
+                  <span class="chat-time">Вчера</span>
+                </div>
+                <div class="chat-preview">Спасибо, родная!</div>
+              </div>
+            </div>
+            <div class="chat-row" data-chat-id="ilya" data-chat-name="Илья Петрович">
+              <div class="chat-avatar">И</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Илья Петрович</span>
+                  <span class="chat-time">Вчера</span>
+                </div>
+                <div class="chat-preview">Перевёл на карту</div>
+              </div>
+            </div>
+            <div class="chat-row unread has-badge" data-chat-id="daughter" data-chat-name="Дочь">
+              <div class="chat-avatar">Д</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Дочь</span>
+                  <span class="chat-time">10:20</span>
+                </div>
+                <div class="chat-preview">Пап, скинь на такси</div>
+              </div>
+              <span class="chat-badge">1</span>
+            </div>
+            <div class="chat-row" data-chat-id="medina" data-chat-name="Медина - жена">
+              <div class="chat-avatar">М</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Медина - жена</span>
+                  <span class="chat-time">Пн</span>
+                </div>
+                <div class="chat-preview">Ок, купим в субботу</div>
+              </div>
+            </div>
+            <div class="chat-row" data-chat-id="boss" data-chat-name="Начальник">
+              <div class="chat-avatar">Н</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Начальник</span>
+                  <span class="chat-time">Пт</span>
+                </div>
+                <div class="chat-preview">Отчёт к пятнице</div>
+              </div>
+            </div>
+            <div class="chat-row" data-chat-id="hamovniki" data-chat-name="Собственница - Хамовники">
+              <div class="chat-avatar">С</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Собственница - Хамовники</span>
+                  <span class="chat-time">Ср</span>
+                </div>
+                <div class="chat-preview">Договор подписан, ключи после оплаты</div>
+              </div>
+            </div>
+            <div class="chat-row" data-chat-id="avito" data-chat-name="Покупатель Авито">
+              <div class="chat-avatar">П</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Покупатель Авито</span>
+                  <span class="chat-time">11:45</span>
+                </div>
+                <div class="chat-preview">Заберу сегодня после 18:00</div>
+              </div>
+            </div>
+            <div class="chat-row" data-chat-id="partner" data-chat-name="Партнер по бизнесу">
+              <div class="chat-avatar">П</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Партнер по бизнесу</span>
+                  <span class="chat-time">Вчера</span>
+                </div>
+                <div class="chat-preview">Счёт выставил, проверь почту</div>
+              </div>
+            </div>
+            <div class="chat-row" data-chat-id="nena" data-chat-name="Нэна">
+              <div class="chat-avatar">Н</div>
+              <div class="chat-body">
+                <div class="chat-top">
+                  <span class="chat-name">Нэна</span>
+                  <span class="chat-time">09:30</span>
+                </div>
+                <div class="chat-preview">Привет! Встречаемся как договаривались?</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="chats-room" class="chats-room">
+          <div class="chats-room-header">
+            <button type="button" class="chats-room-back" id="chats-room-back" aria-label="Назад"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg></button>
+            <span class="chats-room-title" id="chats-room-title">Чат</span>
+          </div>
+          <div class="chats-messages" id="chats-messages">
+            <!-- Сообщения подставляются JS -->
+          </div>
+        </div>
+        <div id="chats-input-row" class="chats-input-row hidden">
+          <input type="text" id="chats-input" placeholder="Сообщение" maxlength="500" />
+          <button type="button" class="chats-send-btn" id="chats-send" aria-label="Отправить"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></button>
+        </div>
+      </div>
+
+      <!-- Вид «Поможем» -->
+      <div id="view-oformit" class="view-panel" aria-label="Поможем">
+        <div class="oformit-header">
+          <h2 class="oformit-title">Поможем, когда нужно</h2>
+          <p class="oformit-subtitle">Мы рядом: закрыть платёж в срочный момент, без лишних процентов и на льготных условиях</p>
+        </div>
+        <div class="oformit-list">
+          <div class="oformit-card" data-offer="credit-card" role="button" tabindex="0">
+            <div class="oformit-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div>
+            <div class="oformit-card-tag">Помощь с платежами</div>
+            <div class="oformit-card-title">Закрыть налоги или ЖКУ в срок — без процентов</div>
+            <div class="oformit-card-desc">Подстрахуем: лимит на карте покроет сумму, когда нужно. Обслуживание 0 ₽.</div>
+            <div class="oformit-card-footer">
+              <span class="oformit-card-benefit">До <span>350 000 ₽</span> · без комиссии за карту</span>
+              <div class="oformit-card-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+            </div>
+          </div>
+          <div class="oformit-card" data-offer="savings" role="button" tabindex="0">
+            <div class="oformit-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 6l-9.5 9.5-5-5L1 18"/><path d="M17 6h6v6"/></svg></div>
+            <div class="oformit-card-tag">Помощь с целями</div>
+            <div class="oformit-card-title">Накопить на мечту — мы поможем сохранить и приумножить</div>
+            <div class="oformit-card-desc">До 16,5% годовых. Снять можно в любой момент — проценты не сгорают.</div>
+            <div class="oformit-card-footer">
+              <span class="oformit-card-benefit">100 000 ₽ → до <span>+16 500 ₽</span> в год</span>
+              <div class="oformit-card-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+            </div>
+          </div>
+          <div class="oformit-card" data-offer="loan" role="button" tabindex="0">
+            <div class="oformit-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>
+            <div class="oformit-card-tag">Помощь в срочный момент</div>
+            <div class="oformit-card-title">Ремонт или крупная покупка — подскажем выгодные условия</div>
+            <div class="oformit-card-desc">Одобрение за пару минут, без справок. Мы на вашей стороне.</div>
+            <div class="oformit-card-footer">
+              <span class="oformit-card-benefit">От <span>4 500 ₽</span> в месяц</span>
+              <div class="oformit-card-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+            </div>
+          </div>
+          <div class="oformit-card" data-offer="refinance" role="button" tabindex="0">
+            <div class="oformit-card-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M21 21v-5h-5"/></svg></div>
+            <div class="oformit-card-tag">Облегчить долги</div>
+            <div class="oformit-card-title">Перевести кредит в ОТП — платить меньше и проще</div>
+            <div class="oformit-card-desc">Один платёж вместо нескольких. До 120 дней без процентов — даём передышку.</div>
+            <div class="oformit-card-footer">
+              <span class="oformit-card-benefit">Экономия до <span>~24 000 ₽</span></span>
+              <div class="oformit-card-action"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="M12 5l7 7-7 7"/></svg></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вид «История» -->
+      <div id="view-history" class="view-panel" aria-label="История">
+        <div class="history-header">
+          <h2 class="history-title">История операций</h2>
+          <div class="history-cards" id="history-cards">
+            <div class="history-card-pill active" data-history-card="debit1">
+              <div class="thumb debit"></div>
+              <div class="info"><span class="last4">•••• 4827</span> <span class="type">Дебет</span></div>
+            </div>
+            <div class="history-card-pill" data-history-card="debit2">
+              <div class="thumb debit"></div>
+              <div class="info"><span class="last4">•••• 9103</span> <span class="type">Дебет</span></div>
+            </div>
+            <div class="history-card-pill" data-history-card="credit1">
+              <div class="thumb credit"></div>
+              <div class="info"><span class="last4">•••• 5541</span> <span class="type">Кредит</span></div>
+            </div>
+          </div>
+          <div class="history-filters">
+            <div class="history-filter-row">
+              <label for="history-period-select">Период</label>
+              <select id="history-period-select" class="history-period-select" aria-label="Период">
+                <option value="week">Неделя</option>
+                <option value="month">Месяц</option>
+                <option value="3month">3 мес</option>
+              </select>
+            </div>
+            <div class="history-type" id="history-type">
+              <button type="button" class="history-type-btn active" data-type="all">Все</button>
+              <button type="button" class="history-type-btn" data-type="out">Расходы</button>
+              <button type="button" class="history-type-btn" data-type="in">Пополнения</button>
+            </div>
+            <div class="history-search-wrap">
+              <input type="text" id="history-search" placeholder="Поиск по операциям..." autocomplete="off" />
+            </div>
+          </div>
+        </div>
+        <div id="history-summary" class="history-summary" style="display:none;"></div>
+        <div id="history-tx-list" class="history-tx-list"></div>
+        <div id="history-empty" class="history-empty">
+          <p>Нет операций за выбранный период</p>
+          <p style="font-size:12px;">Смените период или карту</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Плашка: Пригласи друга (фиксирована, всегда видна) -->
+  <div id="fab-referral" class="fab-referral" aria-label="Пригласи друга">
+    <div class="fab-referral-left"><strong>Пригласи друга</strong><span>получи 500 рублей</span></div>
+    <div class="fab-referral-right">
+      <div class="fab-referral-plus">+500</div>
+      <div class="fab-referral-card"><svg width="18" height="12" viewBox="0 0 24 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="3" width="22" height="10" rx="1.5"/><path d="M1 8h22"/></svg></div>
+    </div>
+  </div>
+
+  <!-- Модалка: история транзакций по категориям (свайп по месяцам) -->
+  <div id="tx-modal" class="overlay-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="tx-modal-close">×</button>
+      <h3>Траты по категориям</h3>
+      <div class="tx-month-nav">
+        <button type="button" class="tx-month-btn" data-month="mar">Март</button>
+        <button type="button" class="tx-month-btn" data-month="feb">Февраль</button>
+        <button type="button" class="tx-month-btn" data-month="jan">Январь</button>
+      </div>
+      <div id="tx-chart-mar" class="tx-chart">
+        <div class="chart-bar-row"><span class="chart-bar-label">Продукты</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:35%;background:#b2ff38;"></div></div><span class="chart-bar-value">24 500 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Транспорт</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:22%;background:#b48dff;"></div></div><span class="chart-bar-value">15 200 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Кафе</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:18%;background:#f59e0b;"></div></div><span class="chart-bar-value">12 800 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Подписки</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:12%;background:#10b981;"></div></div><span class="chart-bar-value">8 400 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Прочее</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:13%;background:#6b7280;"></div></div><span class="chart-bar-value">9 100 ₽</span></div>
+      </div>
+      <div id="tx-chart-feb" class="tx-chart" style="display:none;">
+        <div class="chart-bar-row"><span class="chart-bar-label">Продукты</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:38%;background:#b2ff38;"></div></div><span class="chart-bar-value">26 100 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Транспорт</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:20%;background:#b48dff;"></div></div><span class="chart-bar-value">13 800 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Кафе</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:15%;background:#f59e0b;"></div></div><span class="chart-bar-value">10 200 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Подписки</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:14%;background:#10b981;"></div></div><span class="chart-bar-value">9 600 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Прочее</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:13%;background:#6b7280;"></div></div><span class="chart-bar-value">8 300 ₽</span></div>
+      </div>
+      <div id="tx-chart-jan" class="tx-chart" style="display:none;">
+        <div class="chart-bar-row"><span class="chart-bar-label">Продукты</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:32%;background:#b2ff38;"></div></div><span class="chart-bar-value">28 400 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Транспорт</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:24%;background:#b48dff;"></div></div><span class="chart-bar-value">21 200 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Кафе</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:16%;background:#f59e0b;"></div></div><span class="chart-bar-value">14 100 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Подписки</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:14%;background:#10b981;"></div></div><span class="chart-bar-value">12 400 ₽</span></div>
+        <div class="chart-bar-row"><span class="chart-bar-label">Прочее</span><div class="chart-bar-track"><div class="chart-bar-fill" style="width:14%;background:#6b7280;"></div></div><span class="chart-bar-value">12 300 ₽</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: выбор карты для действия -->
+  <div id="card-picker-modal" class="overlay-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="card-picker-close">×</button>
+      <h3>Выберите карту</h3>
+      <div class="card-picker-list card-picker-cols">
+        <div class="card-picker-col">
+          <div class="card-picker-item" data-pick="•••• 4827">
+            <div class="card-picker-thumb debit"></div>
+            <div class="card-picker-info"><span class="card-picker-last4">•••• 4827</span></div>
+            <div class="card-picker-sum">41&nbsp;200 ₽</div>
+          </div>
+          <div class="card-picker-item" data-pick="•••• 9103">
+            <div class="card-picker-thumb debit"></div>
+            <div class="card-picker-info"><span class="card-picker-last4">•••• 9103</span></div>
+            <div class="card-picker-sum">28&nbsp;150 ₽</div>
+          </div>
+        </div>
+        <div class="card-picker-col">
+          <div class="card-picker-item" data-pick="•••• 5541">
+            <div class="card-picker-thumb credit"></div>
+            <div class="card-picker-info"><span class="card-picker-last4">•••• 5541</span></div>
+            <div class="card-picker-sum">125&nbsp;000 ₽</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: Потенциальная выгода (партнёры, промокоды, возможный кэшбэк) -->
+  <div id="potential-benefit-modal" class="overlay-modal" aria-hidden="true">
+    <div class="overlay-box" style="max-width:400px;">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="potential-benefit-close">×</button>
+      <h3 style="margin-bottom:12px;font-size:15px;">Потенциальная выгода</h3>
+      <p style="font-size:12px;color:var(--text-soft);margin:0 0 14px;">Возможности партнёров при оплате картой ОТП</p>
+      <div class="line-row line-row-auto" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:10px;">
+        <div>
+          <div class="line-title">Промокод Лента</div>
+          <div class="line-caption">Скидка 10% при оплате картой ОТП · до 31.03</div>
+        </div>
+        <span class="pill-green" style="font-size:11px;">ЛЕНТА10</span>
+      </div>
+      <div class="line-row line-row-auto" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:10px;">
+        <div>
+          <div class="line-title">Яндекс.Еда</div>
+          <div class="line-caption">Кэшбэк 5% с заказов — оплата картой ОТП</div>
+        </div>
+        <span style="color:#15803d;font-weight:600;font-size:12px;">до +150 ₽/мес</span>
+      </div>
+      <div class="line-row line-row-auto" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:10px;">
+        <div>
+          <div class="line-title">Сеть кофеен «Шоколадница»</div>
+          <div class="line-caption">Партнёр ОТП · кэшбэк 7% при оплате картой</div>
+        </div>
+        <span style="color:#15803d;font-weight:600;font-size:12px;">до +200 ₽/мес</span>
+      </div>
+      <div class="line-row line-row-auto" style="border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:10px;">
+        <div>
+          <div class="line-title">Озон</div>
+          <div class="line-caption">Промокод на скидку при оплате картой ОТП</div>
+        </div>
+        <span class="pill-green" style="font-size:11px;">ОТП5</span>
+      </div>
+      <div class="line-row line-row-auto">
+        <div>
+          <div class="line-title">Заправки «Газпром»</div>
+          <div class="line-caption">Кэшбэк 3% с топлива картой ОТП</div>
+        </div>
+        <span style="color:#15803d;font-weight:600;font-size:12px;">до +90 ₽/мес</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: форма действия (оплатить, пополнить, QR) — мелкий шрифт, поле ввода -->
+  <div id="action-form-modal" class="overlay-modal action-form-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="action-form-close">×</button>
+      <h3 id="action-form-title" style="font-size:13px;">Оплатить и перевести</h3>
+      <p class="form-label">Сумма, ₽</p>
+      <input type="text" inputmode="numeric" placeholder="0" id="action-amount" />
+      <button type="button" class="btn-chip primary" style="width:100%;margin-top:8px;">Продолжить</button>
+    </div>
+  </div>
+
+  <!-- Модалка: перевод по номеру (вкладка Платежи) — номер и сумма -->
+  <div id="transfer-by-number-modal" class="overlay-modal action-form-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="transfer-by-number-close">×</button>
+      <h3 style="font-size:13px;">Перевод по номеру</h3>
+      <p class="form-label">Номер телефона или счёта</p>
+      <input type="text" inputmode="tel" placeholder="+7 999 123-45-67" id="transfer-number" autocomplete="tel" />
+      <p class="form-label" style="margin-top:10px;">Сумма, ₽</p>
+      <input type="text" inputmode="numeric" placeholder="0" id="transfer-amount" />
+      <button type="button" class="btn-chip primary" style="width:100%;margin-top:12px;" id="transfer-by-number-submit">Продолжить</button>
+    </div>
+  </div>
+
+  <!-- Умный поиск по разделам -->
+  <div id="smart-search-modal" class="overlay-modal smart-search-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="smart-search-close">×</button>
+      <h3 style="font-size:14px;margin-bottom:10px;">Поиск по разделам</h3>
+      <input type="text" class="smart-search-input" id="smart-search-input" placeholder="Введите раздел или действие..." autocomplete="off" />
+      <div class="smart-search-list" id="smart-search-list">
+        <div class="smart-search-item" data-view="main" data-scroll="currency-banner" data-keywords="мой банк главная">Мой банк<small>Главный экран</small></div>
+        <div class="smart-search-item" data-view="main" data-scroll="section-money" data-keywords="ваши деньги карты счета">Ваши деньги<small>Карты и счета</small></div>
+        <div class="smart-search-item" data-view="main" data-scroll="section-payments-calendar" data-keywords="ближайшие платежи календарь">Ближайшие платежи<small>Календарь платежей</small></div>
+        <div class="smart-search-item" data-view="main" data-scroll="section-cashback" data-keywords="моя выгода начисления потенциальная выгода кэшбэк">Моя выгода<small>Начисления и выгода</small></div>
+        <div class="smart-search-item" data-view="main" data-scroll="section-kopilka" data-keywords="копилка мальдивы">Копилка<small>Путешествие на Мальдивы</small></div>
+        <div class="smart-search-item" data-view="main" data-scroll="section-health" data-keywords="здоровье страхование дмс">Здоровье<small>Страхование ДМС</small></div>
+        <div class="smart-search-item" data-view="main" data-scroll="section-everyday" data-keywords="на каждый день продукты карты">На каждый день<small>Дебетовые и кредит</small></div>
+        <div class="smart-search-item" data-view="payments" data-scroll="" data-keywords="платежи перевод оплата">Платежи<small>Переводы и оплаты</small></div>
+        <div class="smart-search-item" data-view="payments" data-scroll="payments-bill-card" data-keywords="штраф гибдд счёт оплатить">Штраф ГИБДД<small>Нужно оплатить</small></div>
+        <div class="smart-search-item" data-view="payments" data-scroll="payments-subs" data-keywords="подписки кинопоиск apple music">Мои подписки<small>Кинопоиск, Apple Music и др.</small></div>
+        <div class="smart-search-item" data-view="chats" data-scroll="" data-keywords="чаты поддержка переписка">Чаты<small>Поддержка и переписка</small></div>
+        <div class="smart-search-item" data-view="oformit" data-scroll="" data-keywords="поможем помощь банк кредит вклад">Поможем<small>Когда нужна помощь</small></div>
+        <div class="smart-search-item" data-view="history" data-scroll="" data-keywords="история траты операции транзакции покупки">История<small>Операции по картам</small></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: данные карты в формате карточки -->
+  <div id="card-detail-modal" class="overlay-modal" aria-hidden="true">
+    <div class="overlay-box card-detail-overlay">
+      <button type="button" class="story-modal-close card-detail-close" id="card-detail-close" aria-label="Закрыть">×</button>
+      <p class="card-detail-caption">Данные карты</p>
+      <div id="card-detail-visual" class="card-detail-visual card-detail-debit">
+        <div class="card-detail-visual-top">
+          <span class="card-detail-chip"></span>
+          <span class="card-detail-bank">ОТП Банк</span>
+        </div>
+        <div class="card-detail-number" id="card-detail-number">—</div>
+        <div class="card-detail-visual-bottom">
+          <div class="card-detail-expiry-wrap">
+            <span class="card-detail-label">Срок действия</span>
+            <span class="card-detail-expiry" id="card-detail-expiry">—</span>
+          </div>
+          <div class="card-detail-cvv-wrap">
+            <span class="card-detail-label">CVV</span>
+            <span class="card-detail-cvv" id="card-detail-cvv">—</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: лента кэшбэка (баннеры) -->
+  <div id="cashback-modal" class="overlay-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="cashback-modal-close">×</button>
+      <h3>Моя выгода</h3>
+      <div class="cashback-feed">
+        <div class="cashback-banner"><span class="cashback-banner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></span><span class="cashback-banner-text">Супермаркеты</span><span class="cashback-banner-pct">5%</span></div>
+        <div class="cashback-banner"><span class="cashback-banner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg></span><span class="cashback-banner-text">Кафе и рестораны</span><span class="cashback-banner-pct">10%</span></div>
+        <div class="cashback-banner"><span class="cashback-banner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2"/><path d="M4 10V8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v2"/><path d="M12 2v4"/><path d="M6 10h12"/></svg></span><span class="cashback-banner-text">АЗС</span><span class="cashback-banner-pct">3%</span></div>
+        <div class="cashback-banner"><span class="cashback-banner-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/></svg></span><span class="cashback-banner-text">Онлайн‑покупки</span><span class="cashback-banner-pct">2%</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Модалка: детали операции (История) -->
+  <div id="tx-detail-modal" class="overlay-modal tx-detail-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="tx-detail-close">×</button>
+      <h3 style="margin-bottom:12px;">Операция</h3>
+      <div id="tx-detail-body"></div>
+    </div>
+  </div>
+
+  <!-- Модалка: продукты «На каждый день» -->
+  <div id="products-modal" class="overlay-modal" aria-hidden="true">
+    <div class="overlay-box">
+      <button type="button" class="story-modal-close" style="position:absolute;top:8px;right:8px;background:#eee;color:#111;" id="products-modal-close">×</button>
+      <h3 style="font-size:12px;color:var(--text-soft);">Продукты банка</h3>
+      <h2 style="margin:4px 0 0;font-size:15px;">На каждый день</h2>
+      <div class="products-grid">
+        <div class="product-tile"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><path d="M1 10h22"/></svg></div>Дебетовая карта<br/>«Простая»</div>
+        <div class="product-tile"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div>Дебетовая карта<br/>«Кэшбэк»</div>
+        <div class="product-tile"><div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg></div>Кредит<br/>наличными</div>
+      </div>
+    </div>
+  </div>
+
+  <nav class="tabbar" aria-label="Навигация">
+    <div class="tab active" data-view="main" role="button" tabindex="0">
+      <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 0-4 4v1H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2V6a4 4 0 0 0-4-4z"/></svg></div>
+      <span>Мой банк</span>
+    </div>
+    <div class="tab" data-view="history" role="button" tabindex="0">
+      <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div>
+      <span>История</span>
+    </div>
+    <div class="tab" data-view="payments" role="button" tabindex="0">
+      <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H3"/><path d="M18 8H6"/><path d="M19 12H5"/><path d="M18 16H6"/><path d="M21 20H3"/></svg></div>
+      <span>Платежи</span>
+    </div>
+    <div class="tab" data-view="chats" role="button" tabindex="0">
+      <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+      <span>Чаты</span>
+    </div>
+    <div class="tab" data-view="oformit" role="button" tabindex="0">
+      <div class="tab-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="M5 12h14"/></svg></div>
+      <span>Поможем</span>
+    </div>
+  </nav>
+
+  <script>
+    function showHint(text) {
+      let toast = document.createElement('div');
+      toast.textContent = text;
+      toast.style.position = 'fixed';
+      toast.style.left = '50%';
+      toast.style.bottom = '72px';
+      toast.style.transform = 'translateX(-50%)';
+      toast.style.background = 'rgba(17,24,39,0.92)';
+      toast.style.color = '#f9fafb';
+      toast.style.padding = '8px 12px';
+      toast.style.borderRadius = '999px';
+      toast.style.fontSize = '11px';
+      toast.style.zIndex = '999';
+      toast.style.maxWidth = '80%';
+      toast.style.textAlign = 'center';
+      document.body.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 1400);
+    }
+
+    // Сторис: клик — открыть модалку с картинкой
+    const storyModal = document.getElementById('story-modal');
+    const storyImg = document.getElementById('story-modal-img');
+    const storyTitle = document.getElementById('story-modal-title');
+    const storyClose = document.getElementById('story-modal-close');
+    document.querySelectorAll('.story-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        storyImg.src = pill.dataset.img || '';
+        storyTitle.textContent = pill.dataset.title || '';
+        storyModal.classList.add('show');
+        storyModal.setAttribute('aria-hidden', 'false');
+      });
+    });
+    if (storyClose) storyClose.addEventListener('click', () => { storyModal.classList.remove('show'); storyModal.setAttribute('aria-hidden', 'true'); });
+    storyModal.addEventListener('click', (e) => { if (e.target === storyModal) { storyModal.classList.remove('show'); storyModal.setAttribute('aria-hidden', 'true'); } });
+
+    // Курс валют: клик — открыть модалку с сайтом ОТП
+    const currencyBanner = document.getElementById('currency-banner');
+    const currencyModal = document.getElementById('currency-modal');
+    const currencyModalClose = document.getElementById('currency-modal-close');
+    if (currencyBanner) currencyBanner.addEventListener('click', () => { currencyModal.classList.add('show'); currencyModal.setAttribute('aria-hidden', 'false'); });
+
+    // Переключение тёмной темы
+    const themeToggle = document.getElementById('theme-toggle');
+    const themeMoon = document.querySelector('.theme-icon-moon');
+    const themeSun = document.querySelector('.theme-icon-sun');
+    const savedTheme = localStorage.getItem('otp-theme') || 'light';
+    if (savedTheme === 'dark') { document.documentElement.setAttribute('data-theme', 'dark'); themeMoon.style.display = 'none'; themeSun.style.display = 'block'; }
+    if (themeToggle) {
+      themeToggle.addEventListener('click', () => {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        if (isDark) {
+          document.documentElement.removeAttribute('data-theme');
+          themeMoon.style.display = 'block';
+          themeSun.style.display = 'none';
+          localStorage.setItem('otp-theme', 'light');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          themeMoon.style.display = 'none';
+          themeSun.style.display = 'block';
+          localStorage.setItem('otp-theme', 'dark');
+        }
+      });
+    }
+    if (currencyModalClose) currencyModalClose.addEventListener('click', () => { currencyModal.classList.remove('show'); currencyModal.setAttribute('aria-hidden', 'true'); });
+    if (currencyModal) currencyModal.addEventListener('click', (e) => { if (e.target === currencyModal) { currencyModal.classList.remove('show'); currencyModal.setAttribute('aria-hidden', 'true'); } });
+
+    // Данные карт для модалки (номер 16 цифр, срок, CVV)
+    const CARD_DETAILS = {
+      debit1: { number: '4276 1234 5678 4827', expiry: '12/28', cvv: '123' },
+      debit2: { number: '4276 9876 5432 9103', expiry: '09/27', cvv: '456' },
+      credit1: { number: '5469 5555 0000 5541', expiry: '03/29', cvv: '789' }
+    };
+    const cardDetailModal = document.getElementById('card-detail-modal');
+    const cardDetailClose = document.getElementById('card-detail-close');
+    document.querySelectorAll('.card-eye-btn').forEach((btn) => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const id = btn.getAttribute('data-card-detail');
+        const data = CARD_DETAILS[id];
+        if (data && cardDetailModal) {
+          const visual = document.getElementById('card-detail-visual');
+          if (visual) {
+            visual.classList.remove('card-detail-debit', 'card-detail-credit');
+            visual.classList.add(id === 'credit1' ? 'card-detail-credit' : 'card-detail-debit');
+          }
+          document.getElementById('card-detail-number').textContent = data.number;
+          document.getElementById('card-detail-expiry').textContent = data.expiry;
+          document.getElementById('card-detail-cvv').textContent = data.cvv;
+          cardDetailModal.classList.add('show');
+          cardDetailModal.setAttribute('aria-hidden', 'false');
+        }
+      });
+    });
+    if (cardDetailClose && cardDetailModal) {
+      cardDetailClose.addEventListener('click', () => { cardDetailModal.classList.remove('show'); cardDetailModal.setAttribute('aria-hidden', 'true'); });
+      cardDetailModal.addEventListener('click', (e) => { if (e.target === cardDetailModal) { cardDetailModal.classList.remove('show'); cardDetailModal.setAttribute('aria-hidden', 'true'); } });
+    }
+
+    // Карта: клик — история транзакций (диаграмма по категориям)
+    const txModal = document.getElementById('tx-modal');
+    const txClose = document.getElementById('tx-modal-close');
+    document.querySelectorAll('.clickable-card').forEach((row) => {
+      row.addEventListener('click', (e) => {
+        if (e.target.closest('.card-eye-btn')) return;
+        txModal.classList.add('show');
+        txModal.setAttribute('aria-hidden', 'false');
+      });
+    });
+    if (txClose) txClose.addEventListener('click', () => { txModal.classList.remove('show'); txModal.setAttribute('aria-hidden', 'true'); });
+    txModal.addEventListener('click', (e) => { if (e.target === txModal) { txModal.classList.remove('show'); txModal.setAttribute('aria-hidden', 'true'); } });
+
+    // Плитки: сначала выбор карты; для Кэшбек — лента баннеров, для остальных — форма с полем ввода
+    const cardPickerModal = document.getElementById('card-picker-modal');
+    const cardPickerClose = document.getElementById('card-picker-close');
+    const actionFormModal = document.getElementById('action-form-modal');
+    const actionFormClose = document.getElementById('action-form-close');
+    const actionFormTitle = document.getElementById('action-form-title');
+    const actionAmount = document.getElementById('action-amount');
+    const cashbackModal = document.getElementById('cashback-modal');
+    const cashbackModalClose = document.getElementById('cashback-modal-close');
+    let pendingAction = '';
+    let pendingCard = '';
+    let transferByNumberData = null; // { number, amount } когда открыт выбор карты после формы «Перевод по номеру»
+    document.querySelectorAll('.quick-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        pendingAction = btn.dataset.action || btn.querySelector('span')?.textContent || 'действие';
+        if (pendingAction === 'Моя выгода') {
+          cashbackModal.classList.add('show');
+          cashbackModal.setAttribute('aria-hidden', 'false');
+        } else {
+          cardPickerModal.classList.add('show');
+          cardPickerModal.setAttribute('aria-hidden', 'false');
+        }
+      });
+    });
+    document.querySelectorAll('#card-picker-modal .card-picker-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        pendingCard = item.dataset.pick || 'карта';
+        cardPickerModal.classList.remove('show');
+        cardPickerModal.setAttribute('aria-hidden', 'true');
+        if (pendingAction === 'Перевод по номеру' && transferByNumberData) {
+          showHint('Перевод ' + (transferByNumberData.amount || '0') + ' ₽ на ' + (transferByNumberData.number || 'номер') + ' с карты ' + pendingCard);
+          transferByNumberData = null;
+          return;
+        }
+        if (actionFormTitle) actionFormTitle.textContent = pendingAction + ' · ' + pendingCard;
+        if (actionAmount) actionAmount.value = '';
+        actionFormModal.classList.add('show');
+        actionFormModal.setAttribute('aria-hidden', 'false');
+      });
+    });
+    if (cardPickerClose) cardPickerClose.addEventListener('click', () => { cardPickerModal.classList.remove('show'); cardPickerModal.setAttribute('aria-hidden', 'true'); });
+    cardPickerModal.addEventListener('click', (e) => { if (e.target === cardPickerModal) { cardPickerModal.classList.remove('show'); cardPickerModal.setAttribute('aria-hidden', 'true'); } });
+    if (actionFormClose) actionFormClose.addEventListener('click', () => { actionFormModal.classList.remove('show'); actionFormModal.setAttribute('aria-hidden', 'true'); });
+    actionFormModal.addEventListener('click', (e) => { if (e.target === actionFormModal) { actionFormModal.classList.remove('show'); actionFormModal.setAttribute('aria-hidden', 'true'); } });
+    if (cashbackModalClose) cashbackModalClose.addEventListener('click', () => { cashbackModal.classList.remove('show'); cashbackModal.setAttribute('aria-hidden', 'true'); });
+    cashbackModal.addEventListener('click', (e) => { if (e.target === cashbackModal) { cashbackModal.classList.remove('show'); cashbackModal.setAttribute('aria-hidden', 'true'); } });
+
+    // Модалка «Перевод по номеру»: закрытие и отправка
+    const transferByNumberModal = document.getElementById('transfer-by-number-modal');
+    const transferByNumberClose = document.getElementById('transfer-by-number-close');
+    const transferNumberInput = document.getElementById('transfer-number');
+    const transferAmountInput = document.getElementById('transfer-amount');
+    const transferByNumberSubmit = document.getElementById('transfer-by-number-submit');
+    function closeTransferByNumberModal() {
+      transferByNumberModal.classList.remove('show');
+      transferByNumberModal.setAttribute('aria-hidden', 'true');
+    }
+    if (transferByNumberClose) transferByNumberClose.addEventListener('click', closeTransferByNumberModal);
+    transferByNumberModal.addEventListener('click', (e) => { if (e.target === transferByNumberModal) closeTransferByNumberModal(); });
+    if (transferByNumberSubmit) {
+      transferByNumberSubmit.addEventListener('click', () => {
+        const number = transferNumberInput ? transferNumberInput.value.trim() : '';
+        const amount = transferAmountInput ? transferAmountInput.value.trim() : '';
+        if (!number) { showHint('Введите номер телефона или счёта'); return; }
+        if (!amount) { showHint('Введите сумму'); return; }
+        transferByNumberData = { number: number || '—', amount: amount ? amount + ' ₽' : '0 ₽' };
+        pendingAction = 'Перевод по номеру';
+        closeTransferByNumberModal();
+        cardPickerModal.classList.add('show');
+        cardPickerModal.setAttribute('aria-hidden', 'false');
+      });
+    }
+
+    // Свайп по месяцам в тратах
+    document.querySelectorAll('.tx-month-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tx-month-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        const m = btn.dataset.month;
+        document.querySelectorAll('.tx-chart').forEach((c) => { c.style.display = 'none'; });
+        const el = document.getElementById('tx-chart-' + m);
+        if (el) el.style.display = 'block';
+      });
+    });
+    document.querySelector('.tx-month-btn[data-month="mar"]')?.classList.add('active');
+
+    // «На каждый день» — открыть продукты (все плитки и CTA)
+    const productsModal = document.getElementById('products-modal');
+    const productsClose = document.getElementById('products-modal-close');
+    document.querySelectorAll('.open-products-btn, .everyday-tile').forEach((el) => {
+      el.addEventListener('click', (e) => { e.stopPropagation(); productsModal.classList.add('show'); productsModal.setAttribute('aria-hidden', 'false'); });
+    });
+    if (productsClose) productsClose.addEventListener('click', () => { productsModal.classList.remove('show'); productsModal.setAttribute('aria-hidden', 'true'); });
+    productsModal.addEventListener('click', (e) => { if (e.target === productsModal) { productsModal.classList.remove('show'); productsModal.setAttribute('aria-hidden', 'true'); } });
+    if (productsClose) productsClose.addEventListener('click', () => { productsModal.classList.remove('show'); productsModal.setAttribute('aria-hidden', 'true'); });
+    productsModal.addEventListener('click', (e) => { if (e.target === productsModal) { productsModal.classList.remove('show'); productsModal.setAttribute('aria-hidden', 'true'); } });
+
+    // Фильтр сценариев
+    const filterSelect = document.getElementById('scenario-filter');
+    const scenarios = document.querySelectorAll('.scenario[data-scenario]');
+    function applyFilter() {
+      const v = filterSelect ? filterSelect.value : 'all';
+      scenarios.forEach((s) => {
+        const id = s.dataset.scenario;
+        s.style.display = (v === 'all' || v === id) ? '' : 'none';
+      });
+    }
+    if (filterSelect) filterSelect.addEventListener('change', applyFilter);
+
+    // Копилка: анимация линии (опционально — двигаем ламу при наведении)
+    const kopilkaProgress = document.getElementById('kopilka-progress');
+    const kopilkaLlama = document.getElementById('kopilka-llama');
+    if (kopilkaProgress && kopilkaLlama) {
+      document.querySelector('.scenario-kopilka')?.addEventListener('mouseenter', () => { kopilkaProgress.style.width = '55%'; kopilkaLlama.style.left = '55%'; });
+      document.querySelector('.scenario-kopilka')?.addEventListener('mouseleave', () => { kopilkaProgress.style.width = '42%'; kopilkaLlama.style.left = '42%'; });
+    }
+
+    // Сворачивание / разворачивание блока "Ближайшие платежи"
+    const toggle = document.getElementById('toggle-payments');
+    const details = document.getElementById('payments-details');
+    const chevron = document.getElementById('chevron');
+    if (toggle && details && chevron) {
+      toggle.addEventListener('click', () => {
+        const open = details.style.display === 'block';
+        details.style.display = open ? 'none' : 'block';
+        chevron.textContent = open ? '\u25B8' : '\u25BE';
+      });
+    }
+    const toggleCashback = document.getElementById('toggle-cashback');
+    const cashbackDetails = document.getElementById('cashback-details');
+    const cashbackChevron = document.getElementById('cashback-chevron');
+    if (toggleCashback && cashbackDetails && cashbackChevron) {
+      toggleCashback.addEventListener('click', () => {
+        const open = cashbackDetails.style.display === 'block';
+        cashbackDetails.style.display = open ? 'none' : 'block';
+        cashbackChevron.textContent = open ? '\u25B8' : '\u25BE';
+      });
+    }
+    const btnPotentialBenefit = document.getElementById('btn-potential-benefit');
+    const potentialBenefitModal = document.getElementById('potential-benefit-modal');
+    const potentialBenefitClose = document.getElementById('potential-benefit-close');
+    if (btnPotentialBenefit && potentialBenefitModal) {
+      btnPotentialBenefit.addEventListener('click', () => {
+        potentialBenefitModal.classList.add('show');
+        potentialBenefitModal.setAttribute('aria-hidden', 'false');
+      });
+    }
+    if (potentialBenefitClose && potentialBenefitModal) {
+      potentialBenefitClose.addEventListener('click', () => {
+        potentialBenefitModal.classList.remove('show');
+        potentialBenefitModal.setAttribute('aria-hidden', 'true');
+      });
+      potentialBenefitModal.addEventListener('click', (e) => { if (e.target === potentialBenefitModal) { potentialBenefitModal.classList.remove('show'); potentialBenefitModal.setAttribute('aria-hidden', 'true'); } });
+    }
+
+    // Переключение видов по табам (Мой банк / Платежи / Чаты)
+    const viewMain = document.getElementById('view-main');
+    const viewPayments = document.getElementById('view-payments');
+    const viewChats = document.getElementById('view-chats');
+    const viewOformit = document.getElementById('view-oformit');
+    const viewHistory = document.getElementById('view-history');
+    function switchToView(viewId) {
+      const tab = document.querySelector('.tabbar .tab[data-view="' + viewId + '"]');
+      if (tab) {
+        document.querySelectorAll('.tabbar .tab').forEach((t) => t.classList.remove('active'));
+        tab.classList.add('active');
+      }
+      const fab = document.getElementById('fab-referral');
+      if (viewId === 'main') {
+        if (viewMain) viewMain.classList.add('active');
+        if (viewPayments) viewPayments.classList.remove('active');
+        if (viewChats) viewChats.classList.remove('active');
+        if (viewOformit) viewOformit.classList.remove('active');
+        if (viewHistory) viewHistory.classList.remove('active');
+        if (fab) fab.style.display = '';
+      } else if (viewId === 'payments') {
+        if (viewMain) viewMain.classList.remove('active');
+        if (viewPayments) viewPayments.classList.add('active');
+        if (viewChats) viewChats.classList.remove('active');
+        if (viewOformit) viewOformit.classList.remove('active');
+        if (viewHistory) viewHistory.classList.remove('active');
+        if (fab) fab.style.display = 'none';
+      } else if (viewId === 'chats') {
+        if (viewMain) viewMain.classList.remove('active');
+        if (viewPayments) viewPayments.classList.remove('active');
+        if (viewChats) viewChats.classList.add('active');
+        if (viewOformit) viewOformit.classList.remove('active');
+        if (viewHistory) viewHistory.classList.remove('active');
+        if (fab) fab.style.display = 'none';
+        if (typeof closeChatRoom === 'function') closeChatRoom();
+      } else if (viewId === 'oformit') {
+        if (viewMain) viewMain.classList.remove('active');
+        if (viewPayments) viewPayments.classList.remove('active');
+        if (viewChats) viewChats.classList.remove('active');
+        if (viewOformit) viewOformit.classList.add('active');
+        if (viewHistory) viewHistory.classList.remove('active');
+        if (fab) fab.style.display = 'none';
+      } else if (viewId === 'history') {
+        if (viewMain) viewMain.classList.remove('active');
+        if (viewPayments) viewPayments.classList.remove('active');
+        if (viewChats) viewChats.classList.remove('active');
+        if (viewOformit) viewOformit.classList.remove('active');
+        if (viewHistory) viewHistory.classList.add('active');
+        if (fab) fab.style.display = 'none';
+        if (typeof renderHistory === 'function') renderHistory();
+      }
+    }
+    document.querySelectorAll('.tabbar .tab').forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const viewId = tab.dataset.view;
+        const hint = tab.dataset.tabHint;
+        if (viewId === 'main' || viewId === 'payments' || viewId === 'chats' || viewId === 'oformit' || viewId === 'history') {
+          switchToView(viewId);
+        } else if (hint) {
+          showHint('Раздел «' + hint + '» — скоро');
+        }
+      });
+    });
+    if (window.location.hash) {
+      const viewId = (window.location.hash || '').replace(/^#/, '');
+      if (['main','payments','chats','oformit','history'].indexOf(viewId) !== -1) switchToView(viewId);
+    }
+    window.addEventListener('hashchange', function() {
+      const viewId = (window.location.hash || '').replace(/^#/, '');
+      if (['main','payments','chats','oformit','history'].indexOf(viewId) !== -1) switchToView(viewId);
+    });
+
+    // Чаты: список, комната, отправка, бот, галочки
+    const chatsListWrap = document.getElementById('chats-list-wrap');
+    const chatsRoom = document.getElementById('chats-room');
+    const chatsRoomTitle = document.getElementById('chats-room-title');
+    const chatsMessages = document.getElementById('chats-messages');
+    const chatsInputRow = document.getElementById('chats-input-row');
+    const chatsInput = document.getElementById('chats-input');
+    const chatsSend = document.getElementById('chats-send');
+    const chatsRoomBack = document.getElementById('chats-room-back');
+    let currentChatId = null;
+    let currentChatName = null;
+    let currentChatBot = false;
+
+    function timeStr() { const d = new Date(); return ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2); }
+    function addMessage(text, outgoing, read, avatarLetter) {
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + (outgoing ? 'outgoing' : 'incoming');
+      const tick = read
+        ? '<span class="chat-msg-status read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L7 17l-5-5"/><path d="M22 6l-5 5"/></svg></span>'
+        : '<span class="chat-msg-status"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L7 17l-5-5"/></svg></span>';
+      div.innerHTML = '<div class="chat-msg-avatar">' + (avatarLetter || (outgoing ? 'Я' : '?')) + '</div>' +
+        '<div class="chat-msg-bubble"><div>' + text.replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</div><div class="chat-msg-meta"><span class="chat-msg-time">' + timeStr() + '</span>' + (outgoing ? tick : '') + '</div></div>';
+      chatsMessages.appendChild(div);
+      chatsMessages.scrollTop = chatsMessages.scrollHeight;
+      return div;
+    }
+    function setMessageRead(msgEl) {
+      const status = msgEl.querySelector('.chat-msg-status');
+      if (!status) return;
+      status.classList.add('read');
+      status.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L7 17l-5-5"/><path d="M22 6l-5 5"/></svg>';
+    }
+    const botReplies = {
+      support: ['Здравствуйте! Чем могу помочь?', 'Понял. Могу подключить специалиста для сложных вопросов. Опишите, пожалуйста, задачу.', 'Специалист свяжется с вами в течение 15 минут. Номер заявки: 78492.'],
+      kopim: ['Напоминание: до цели осталось 158 000 ₽. Можем обсудить план накоплений.', 'Отлично! Рекомендую увеличить еженедельное списание на 500 ₽ — цель достигнете на 2 месяца раньше.', 'Если нужна помощь с настройкой — напишите «менеджер», подключу специалиста.']
+    };
+    function openChatRoom(chatId, chatName, isBot) {
+      currentChatId = chatId;
+      currentChatName = chatName;
+      currentChatBot = !!isBot;
+      chatsListWrap.style.display = 'none';
+      chatsRoom.classList.add('active');
+      chatsInputRow.classList.remove('hidden');
+      chatsRoomTitle.textContent = chatName;
+      chatsMessages.innerHTML = '';
+      if (chatId === 'support') {
+        addMessage(botReplies.support[0], false, false, 'О');
+      } else if (chatId === 'kopim') {
+        addMessage(botReplies.kopim[0], false, false, 'К');
+      }
+      if (chatsInput) chatsInput.value = '';
+      chatsMessages.scrollTop = chatsMessages.scrollHeight;
+    }
+    function closeChatRoom() {
+      currentChatId = null;
+      currentChatName = null;
+      currentChatBot = false;
+      chatsListWrap.style.display = '';
+      chatsRoom.classList.remove('active');
+      chatsInputRow.classList.add('hidden');
+    }
+    document.querySelectorAll('#view-chats .chat-row').forEach((row) => {
+      row.addEventListener('click', () => {
+        const id = row.dataset.chatId;
+        const name = row.dataset.chatName;
+        const bot = row.dataset.bot === '1';
+        openChatRoom(id, name, bot);
+      });
+    });
+    if (chatsRoomBack) chatsRoomBack.addEventListener('click', closeChatRoom);
+    if (chatsSend && chatsInput) {
+      function sendMessage() {
+        const text = chatsInput.value.trim();
+        if (!text) return;
+        chatsInput.value = '';
+        const msgEl = addMessage(text, true, false);
+        setTimeout(() => setMessageRead(msgEl), 600);
+        if (currentChatBot && (currentChatId === 'support' || currentChatId === 'kopim')) {
+          const replies = currentChatId === 'support' ? botReplies.support : botReplies.kopim;
+          const idx = Math.min(chatsMessages.querySelectorAll('.chat-msg.incoming').length, replies.length - 1);
+          const reply = replies[idx] || (currentChatId === 'support' ? 'Специалист свяжется с вами.' : 'Менеджер подключится при необходимости.');
+          setTimeout(() => addMessage(reply, false, false, currentChatId === 'support' ? 'О' : 'К'), 800);
+        }
+      }
+      chatsSend.addEventListener('click', sendMessage);
+      chatsInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); sendMessage(); } });
+    }
+    document.getElementById('chats-notifications')?.addEventListener('click', () => showHint('Уведомления чатов'));
+    document.getElementById('chats-new-chat')?.addEventListener('click', () => showHint('Новый чат — скоро'));
+
+    // Раздел «Поможем»: клик по карточке
+    const oformitLabels = { 'credit-card': 'Помощь с платежами', 'savings': 'Накопительный счёт', 'loan': 'Кредит наличными', 'refinance': 'Облегчить долги' };
+    document.querySelectorAll('.oformit-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const offer = card.dataset.offer;
+        const name = oformitLabels[offer] || 'Предложение';
+        showHint(name + ' — откроем оформление');
+      });
+    });
+
+    // Раздел «История»: мок транзакций, отрисовка, фильтры, детали
+    // Транзакции: суммы за март сходятся с главной (Ближайшие платежи 28 158 ₽, диаграмма Март: Продукты 24 500, Транспорт 15 200, Кафе 12 800, Подписки 8 400, Прочее 9 100 = 70 000 ₽)
+    const HISTORY_TX = [
+      { id: 1, cardId: 'debit1', date: '2025-03-10', amount: -360, category: 'products', merchant: 'Пятёрочка' },
+      { id: 2, cardId: 'debit1', date: '2025-03-10', amount: -320, category: 'cafe', merchant: 'Старобургер' },
+      { id: 3, cardId: 'debit1', date: '2025-03-09', amount: 30000, category: 'transfer', merchant: 'Пополнение счёта' },
+      { id: 4, cardId: 'debit1', date: '2025-03-09', amount: -1200, category: 'transport', merchant: 'Яндекс.Такси' },
+      { id: 5, cardId: 'debit1', date: '2025-03-08', amount: -399, category: 'subscriptions', merchant: 'Кинопоиск' },
+      { id: 6, cardId: 'debit1', date: '2025-03-07', amount: -1850, category: 'products', merchant: 'Перекрёсток' },
+      { id: 7, cardId: 'debit1', date: '2025-03-06', amount: -550, category: 'cafe', merchant: 'Шоколадница' },
+      { id: 8, cardId: 'debit2', date: '2025-03-10', amount: -169, category: 'subscriptions', merchant: 'Apple Music' },
+      { id: 9, cardId: 'debit2', date: '2025-03-09', amount: -890, category: 'products', merchant: 'Лента' },
+      { id: 10, cardId: 'debit2', date: '2025-03-08', amount: 15000, category: 'transfer', merchant: 'Перевод между счетами' },
+      { id: 11, cardId: 'debit2', date: '2025-03-07', amount: -420, category: 'transport', merchant: 'Метро' },
+      { id: 12, cardId: 'debit2', date: '2025-03-05', amount: -2100, category: 'other', merchant: 'Озон' },
+      { id: 13, cardId: 'credit1', date: '2025-03-09', amount: -8500, category: 'products', merchant: 'М.Видео' },
+      { id: 14, cardId: 'credit1', date: '2025-03-08', amount: -3200, category: 'cafe', merchant: 'Ресторан Тануки' },
+      { id: 15, cardId: 'credit1', date: '2025-03-06', amount: -500, category: 'transport', merchant: 'Аэрофлот' },
+      { id: 16, cardId: 'credit1', date: '2025-03-04', amount: -1199, category: 'subscriptions', merchant: 'Яндекс Плюс' },
+      { id: 17, cardId: 'debit1', date: '2025-03-05', amount: -280, category: 'other', merchant: 'Аптека' },
+      { id: 18, cardId: 'debit1', date: '2025-03-03', amount: -600, category: 'transport', merchant: 'Заправка' },
+      { id: 19, cardId: 'debit1', date: '2025-03-18', amount: -3500, category: 'other', merchant: 'Подарок' },
+      { id: 20, cardId: 'debit1', date: '2025-03-20', amount: -3220, category: 'other', merchant: 'Прочее' },
+      { id: 21, cardId: 'debit1', date: '2025-03-15', amount: -1199, category: 'subscriptions', merchant: 'Яндекс Плюс и сервисы' },
+      { id: 22, cardId: 'debit1', date: '2025-03-24', amount: -990, category: 'subscriptions', merchant: 'FitStars' },
+      { id: 23, cardId: 'debit1', date: '2025-03-01', amount: -4500, category: 'products', merchant: 'Лента' },
+      { id: 24, cardId: 'debit1', date: '2025-03-04', amount: -3100, category: 'products', merchant: 'Перекрёсток' },
+      { id: 25, cardId: 'debit2', date: '2025-03-06', amount: -2400, category: 'products', merchant: 'Пятёрочка' },
+      { id: 26, cardId: 'debit2', date: '2025-03-02', amount: -2100, category: 'products', merchant: 'Магнит' },
+      { id: 27, cardId: 'credit1', date: '2025-03-05', amount: -800, category: 'products', merchant: 'Озон' },
+      { id: 28, cardId: 'debit1', date: '2025-03-08', amount: -2800, category: 'transport', merchant: 'Заправка' },
+      { id: 29, cardId: 'debit2', date: '2025-03-09', amount: -3100, category: 'transport', merchant: 'Яндекс.Такси' },
+      { id: 30, cardId: 'credit1', date: '2025-03-07', amount: -5780, category: 'transport', merchant: 'Аэрофлот' },
+      { id: 31, cardId: 'debit1', date: '2025-03-11', amount: -800, category: 'transport', merchant: 'Метро и такси' },
+      { id: 32, cardId: 'debit1', date: '2025-03-12', amount: -4200, category: 'cafe', merchant: 'Рестораны' },
+      { id: 33, cardId: 'debit2', date: '2025-03-14', amount: -3300, category: 'cafe', merchant: 'Кафе' },
+      { id: 34, cardId: 'credit1', date: '2025-03-13', amount: -1230, category: 'cafe', merchant: 'Тануки' },
+      { id: 35, cardId: 'debit2', date: '2025-03-03', amount: -4444, category: 'subscriptions', merchant: 'Подписки' },
+      { id: 36, cardId: 'credit1', date: '2025-03-08', amount: 5000, category: 'transfer', merchant: 'Погашение кредита' },
+      { id: 37, cardId: 'credit1', date: '2025-03-05', amount: 1200, category: 'other', merchant: 'Кэшбэк' },
+      { id: 38, cardId: 'debit1', date: '2025-03-04', amount: 5000, category: 'transfer', merchant: 'Перевод от друга' },
+      { id: 39, cardId: 'debit2', date: '2025-03-06', amount: 3000, category: 'transfer', merchant: 'Возврат долга' },
+      { id: 40, cardId: 'debit1', date: '2025-02-27', amount: 25000, category: 'transfer', merchant: 'Зарплата' },
+      { id: 41, cardId: 'debit1', date: '2025-02-22', amount: -2300, category: 'products', merchant: 'Лента' },
+      { id: 42, cardId: 'debit1', date: '2025-02-20', amount: -399, category: 'subscriptions', merchant: 'Кинопоиск' },
+      { id: 43, cardId: 'debit2', date: '2025-02-26', amount: -540, category: 'products', merchant: 'Перекрёсток' },
+      { id: 44, cardId: 'debit2', date: '2025-02-24', amount: -169, category: 'subscriptions', merchant: 'Apple Music' },
+      { id: 45, cardId: 'debit2', date: '2025-02-20', amount: 10000, category: 'transfer', merchant: 'Перевод' },
+      { id: 46, cardId: 'credit1', date: '2025-02-25', amount: 15000, category: 'transfer', merchant: 'Погашение кредита' },
+      { id: 47, cardId: 'credit1', date: '2025-02-28', amount: -5200, category: 'products', merchant: 'Эльдорадо' },
+      { id: 48, cardId: 'credit1', date: '2025-02-20', amount: -1199, category: 'subscriptions', merchant: 'Яндекс Плюс' },
+      { id: 49, cardId: 'debit2', date: '2025-02-28', amount: 2500, category: 'other', merchant: 'Кэшбэк' },
+    ];
+    const HISTORY_CATEGORIES = {
+      products: { name: 'Продукты', icon: 'M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1z' },
+      transport: { name: 'Транспорт', icon: 'M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z' },
+      cafe: { name: 'Кафе', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3z' },
+      subscriptions: { name: 'Подписки', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z' },
+      transfer: { name: 'Перевод', icon: 'M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z' },
+      other: { name: 'Прочее', icon: 'M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z' },
+    };
+    const HISTORY_CARD_NAMES = { debit1: '•••• 4827', debit2: '•••• 9103', credit1: '•••• 5541' };
+    const DEMO_TODAY = '2025-03-10';
+    function getHistoryDateLabel(dateStr) {
+      const d = new Date(dateStr);
+      const today = DEMO_TODAY;
+      const yesterday = new Date(today); yesterday.setDate(yesterday.getDate()-1); const yes = yesterday.toISOString().slice(0,10);
+      if (dateStr === today) return 'Сегодня';
+      if (dateStr === yes) return 'Вчера';
+      const months = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+      return d.getDate() + ' ' + months[d.getMonth()];
+    }
+    function filterHistoryTx() {
+      const cardId = document.querySelector('.history-card-pill.active')?.dataset.historyCard || 'debit1';
+      const periodSelect = document.getElementById('history-period-select');
+      const period = (periodSelect && periodSelect.value) || 'week';
+      const type = document.querySelector('.history-type-btn.active')?.dataset.type || 'all';
+      const search = (document.getElementById('history-search')?.value || '').trim().toLowerCase();
+      const now = new Date(DEMO_TODAY); let from = new Date(now);
+      if (period === 'week') from.setDate(from.getDate() - 7);
+      else if (period === 'month') from.setMonth(from.getMonth() - 1);
+      else from.setMonth(from.getMonth() - 3);
+      const fromStr = from.toISOString().slice(0, 10);
+      return HISTORY_TX.filter((tx) => {
+        if (tx.cardId !== cardId) return false;
+        if (tx.date < fromStr) return false;
+        if (type === 'out' && tx.amount >= 0) return false;
+        if (type === 'in' && tx.amount < 0) return false;
+        if (search) {
+          const merchant = (tx.merchant || '').toLowerCase();
+          const cat = (HISTORY_CATEGORIES[tx.category]?.name || '').toLowerCase();
+          const sum = String(Math.abs(tx.amount));
+          if (!merchant.includes(search) && !cat.includes(search) && !sum.includes(search)) return false;
+        }
+        return true;
+      }).sort((a, b) => b.date.localeCompare(a.date));
+    }
+    function renderHistory() {
+      const listEl = document.getElementById('history-tx-list');
+      const summaryEl = document.getElementById('history-summary');
+      const emptyEl = document.getElementById('history-empty');
+      if (!listEl) return;
+      const txs = filterHistoryTx();
+      const byDate = {};
+      txs.forEach((tx) => { byDate[tx.date] = byDate[tx.date] || []; byDate[tx.date].push(tx); });
+      let totalOut = 0, totalIn = 0; const byCat = {};
+      txs.forEach((tx) => {
+        if (tx.amount < 0) totalOut += Math.abs(tx.amount); else totalIn += tx.amount;
+        const c = tx.category; byCat[c] = (byCat[c] || 0) + (tx.amount < 0 ? Math.abs(tx.amount) : 0);
+      });
+      listEl.innerHTML = '';
+      Object.keys(byDate).sort((a,b)=>b.localeCompare(a)).forEach((date) => {
+        const group = document.createElement('div'); group.className = 'history-tx-group';
+        group.innerHTML = '<div class="history-tx-group-title">' + getHistoryDateLabel(date) + '</div>';
+        byDate[date].forEach((tx) => {
+          const cat = HISTORY_CATEGORIES[tx.category] || HISTORY_CATEGORIES.other;
+          const row = document.createElement('div'); row.className = 'history-tx-row'; row.dataset.txId = tx.id;
+          const isOut = tx.amount < 0;
+          const amountStr = (isOut ? '−' : '+') + Math.abs(tx.amount).toLocaleString('ru') + ' ₽';
+          var iconPath = (cat.icon && cat.icon.indexOf('M') === 0) ? cat.icon : HISTORY_CATEGORIES.other.icon;
+          row.innerHTML = '<div class="history-tx-icon"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="' + iconPath + '"/></svg></div>' +
+            '<div class="history-tx-body"><div class="history-tx-name">' + (tx.merchant || 'Операция') + '</div><div class="history-tx-cat">' + cat.name + '</div></div>' +
+            '<div class="history-tx-amount ' + (isOut ? 'out' : 'in') + '">' + amountStr + '</div>';
+          group.appendChild(row);
+        });
+        listEl.appendChild(group);
+      });
+      if (txs.length === 0) { emptyEl.classList.add('visible'); summaryEl.style.display = 'none'; return; }
+      emptyEl.classList.remove('visible');
+      summaryEl.style.display = 'block';
+      let rowsHtml = '<div class="history-summary-row"><span>Расходы</span><span>−' + totalOut.toLocaleString('ru') + ' ₽</span></div>' +
+        '<div class="history-summary-row"><span>Пополнения</span><span>+' + totalIn.toLocaleString('ru') + ' ₽</span></div>';
+      Object.keys(byCat).sort((a,b)=>byCat[b]-byCat[a]).slice(0,5).forEach((c) => {
+        const name = HISTORY_CATEGORIES[c]?.name || c;
+        rowsHtml += '<div class="history-summary-row"><span>' + name + '</span><span>−' + byCat[c].toLocaleString('ru') + ' ₽</span></div>';
+      });
+      summaryEl.innerHTML = '<div class="history-summary-toggle" id="history-summary-toggle" role="button" tabindex="0">' +
+        '<span>Итого за период</span><span id="history-summary-chevron">&#9656;</span></div>' +
+        '<div class="history-summary-body" id="history-summary-body">' + rowsHtml + '</div>';
+      const summaryToggle = document.getElementById('history-summary-toggle');
+      const summaryBody = document.getElementById('history-summary-body');
+      const summaryChevron = document.getElementById('history-summary-chevron');
+      if (summaryToggle && summaryBody && summaryChevron) {
+        summaryToggle.addEventListener('click', () => {
+          const open = summaryBody.classList.toggle('open');
+          summaryChevron.textContent = open ? '\u25BE' : '\u25B8';
+        });
+      }
+      listEl.querySelectorAll('.history-tx-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const tx = HISTORY_TX.find((t) => String(t.id) === row.dataset.txId);
+          if (!tx) return;
+          const cat = HISTORY_CATEGORIES[tx.category] || HISTORY_CATEGORIES.other;
+          const isOut = tx.amount < 0;
+          const amountStr = (isOut ? '−' : '+') + Math.abs(tx.amount).toLocaleString('ru') + ' ₽';
+          document.getElementById('tx-detail-body').innerHTML =
+            '<div class="detail-row"><span class="detail-label">Сумма</span><span class="detail-value detail-amount ' + (isOut ? 'out' : 'in') + '">' + amountStr + '</span></div>' +
+            '<div class="detail-row"><span class="detail-label">Контрагент</span><span class="detail-value">' + (tx.merchant || '—') + '</span></div>' +
+            '<div class="detail-row"><span class="detail-label">Категория</span><span class="detail-value">' + cat.name + '</span></div>' +
+            '<div class="detail-row"><span class="detail-label">Дата</span><span class="detail-value">' + getHistoryDateLabel(tx.date) + '</span></div>' +
+            '<div class="detail-row"><span class="detail-label">Карта</span><span class="detail-value">' + HISTORY_CARD_NAMES[tx.cardId] + '</span></div>' +
+            '<div class="detail-row"><span class="detail-label">Статус</span><span class="detail-value">Проведена</span></div>';
+          document.getElementById('tx-detail-modal').classList.add('show');
+          document.getElementById('tx-detail-modal').setAttribute('aria-hidden', 'false');
+        });
+      });
+    }
+    document.querySelectorAll('.history-card-pill').forEach((pill) => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.history-card-pill').forEach((p) => p.classList.remove('active'));
+        pill.classList.add('active');
+        renderHistory();
+      });
+    });
+    const historyPeriodSelect = document.getElementById('history-period-select');
+    if (historyPeriodSelect) historyPeriodSelect.addEventListener('change', () => renderHistory());
+    document.querySelectorAll('.history-type-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.history-type-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderHistory();
+      });
+    });
+    const historySearchEl = document.getElementById('history-search');
+    if (historySearchEl) historySearchEl.addEventListener('input', () => renderHistory());
+    const txDetailClose = document.getElementById('tx-detail-close');
+    const txDetailModal = document.getElementById('tx-detail-modal');
+    if (txDetailClose) txDetailClose.addEventListener('click', () => { txDetailModal.classList.remove('show'); txDetailModal.setAttribute('aria-hidden', 'true'); });
+    txDetailModal.addEventListener('click', (e) => { if (e.target === txDetailModal) { txDetailModal.classList.remove('show'); txDetailModal.setAttribute('aria-hidden', 'true'); } });
+
+    // Умный поиск по разделам
+    const smartSearchModal = document.getElementById('smart-search-modal');
+    const smartSearchInput = document.getElementById('smart-search-input');
+    const smartSearchList = document.getElementById('smart-search-list');
+    const smartSearchClose = document.getElementById('smart-search-close');
+    const smartSearchItems = document.querySelectorAll('.smart-search-item');
+    document.getElementById('smart-search-btn')?.addEventListener('click', () => {
+      smartSearchModal.classList.add('show');
+      smartSearchModal.setAttribute('aria-hidden', 'false');
+      if (smartSearchInput) { smartSearchInput.value = ''; smartSearchInput.focus(); }
+      smartSearchItems.forEach((el) => el.classList.remove('hidden'));
+    });
+    smartSearchClose?.addEventListener('click', () => { smartSearchModal.classList.remove('show'); smartSearchModal.setAttribute('aria-hidden', 'true'); });
+    smartSearchModal.addEventListener('click', (e) => { if (e.target === smartSearchModal) { smartSearchModal.classList.remove('show'); smartSearchModal.setAttribute('aria-hidden', 'true'); } });
+    smartSearchInput?.addEventListener('input', () => {
+      const q = (smartSearchInput.value || '').trim().toLowerCase();
+      smartSearchItems.forEach((el) => {
+        const keywords = (el.dataset.keywords || '') + ' ' + (el.textContent || '');
+        el.classList.toggle('hidden', q && !keywords.toLowerCase().includes(q));
+      });
+    });
+    smartSearchItems.forEach((item) => {
+      item.addEventListener('click', () => {
+        const viewId = item.dataset.view;
+        const scrollId = item.dataset.scroll;
+        smartSearchModal.classList.remove('show');
+        smartSearchModal.setAttribute('aria-hidden', 'true');
+        document.querySelectorAll('.tabbar .tab').forEach((t) => t.classList.remove('active'));
+        const tab = document.querySelector('.tabbar .tab[data-view="' + viewId + '"]');
+        if (tab) tab.classList.add('active');
+        if (viewId === 'main') { viewMain?.classList.add('active'); viewPayments?.classList.remove('active'); viewChats?.classList.remove('active'); viewOformit?.classList.remove('active'); viewHistory?.classList.remove('active'); }
+        else if (viewId === 'payments') { viewMain?.classList.remove('active'); viewPayments?.classList.add('active'); viewChats?.classList.remove('active'); viewOformit?.classList.remove('active'); viewHistory?.classList.remove('active'); }
+        else if (viewId === 'chats') { viewMain?.classList.remove('active'); viewPayments?.classList.remove('active'); viewChats?.classList.add('active'); viewOformit?.classList.remove('active'); viewHistory?.classList.remove('active'); closeChatRoom(); }
+        else if (viewId === 'oformit') { viewMain?.classList.remove('active'); viewPayments?.classList.remove('active'); viewChats?.classList.remove('active'); viewOformit?.classList.add('active'); viewHistory?.classList.remove('active'); }
+        else if (viewId === 'history') { viewMain?.classList.remove('active'); viewPayments?.classList.remove('active'); viewChats?.classList.remove('active'); viewOformit?.classList.remove('active'); viewHistory?.classList.add('active'); if (typeof renderHistory === 'function') renderHistory(); }
+        const fab = document.getElementById('fab-referral');
+        if (fab) fab.style.display = viewId === 'main' ? '' : 'none';
+        if (scrollId) {
+          setTimeout(() => {
+            const el = document.getElementById(scrollId);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }, 300);
+        }
+      });
+    });
+
+    // Экран «Платежи»: клики по всем элементам
+    const paymentsSearchInput = document.querySelector('#view-payments .payments-search input');
+    if (paymentsSearchInput) {
+      document.querySelector('#view-payments .payments-search')?.addEventListener('click', () => { paymentsSearchInput.focus(); });
+      paymentsSearchInput.addEventListener('focus', () => { showHint('Поиск по платежам'); });
+    }
+    document.querySelectorAll('.payments-quick-item').forEach((el) => {
+      el.addEventListener('click', () => {
+        const action = el.dataset.paymentAction || '';
+        const labels = { 'transfer-by-number': 'Перевод по номеру', 'transfer-by-card': 'Перевод по карте', 'housing': 'Оплата ЖКУ', 'qr': 'Оплата по QR' };
+        pendingAction = labels[action] || action;
+        if (action === 'transfer-by-number') {
+          const transferModal = document.getElementById('transfer-by-number-modal');
+          const transferNumber = document.getElementById('transfer-number');
+          const transferAmount = document.getElementById('transfer-amount');
+          if (transferNumber) transferNumber.value = '';
+          if (transferAmount) transferAmount.value = '';
+          transferModal.classList.add('show');
+          transferModal.setAttribute('aria-hidden', 'false');
+        } else {
+          cardPickerModal.classList.add('show');
+          cardPickerModal.setAttribute('aria-hidden', 'false');
+        }
+      });
+    });
+    const paymentsBillCard = document.getElementById('payments-bill-card');
+    const paymentsBillHide = document.getElementById('payments-bill-hide');
+    const paymentsBillPay = document.getElementById('payments-bill-pay');
+    if (paymentsBillPay) {
+      paymentsBillPay.addEventListener('click', (e) => {
+        e.stopPropagation();
+        pendingAction = 'Оплатить штраф ГИБДД';
+        cardPickerModal.classList.add('show');
+        cardPickerModal.setAttribute('aria-hidden', 'false');
+      });
+    }
+    if (paymentsBillHide) {
+      paymentsBillHide.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (paymentsBillCard) { paymentsBillCard.style.display = 'none'; }
+        showHint('Карточка скрыта');
+      });
+    }
+    paymentsBillCard?.addEventListener('click', (e) => {
+      if (e.target === paymentsBillCard || e.target.closest('.payments-bill-actions')) return;
+      pendingAction = 'Оплатить штраф ГИБДД';
+      cardPickerModal.classList.add('show');
+      cardPickerModal.setAttribute('aria-hidden', 'false');
+    });
+    document.getElementById('payments-subs-manage')?.addEventListener('click', (e) => { e.preventDefault(); showHint('Управление подписками — скоро'); });
+    document.querySelectorAll('.payments-sub-card').forEach((card) => {
+      card.addEventListener('click', () => {
+        const name = card.querySelector('.payments-sub-name')?.textContent || 'Подписка';
+        showHint(name + ' · оплата — скоро');
+      });
+    });
+    document.querySelectorAll('.payments-cat-item').forEach((item) => {
+      item.addEventListener('click', () => {
+        const label = item.querySelector('.payments-cat-label')?.textContent || 'Категория';
+        showHint('Категория «' + label + '» — скоро');
+      });
+    });
+  </script>
 </body>
 </html>
+
